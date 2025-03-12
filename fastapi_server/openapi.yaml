@@ -1,0 +1,1145 @@
+openapi: 3.1.0
+info:
+  title: cancer-genomics-api
+  version: "1.0"
+servers:
+- url: http://localhost:4010
+paths:
+  /batchOrders/{id}/patients:
+    get:
+      description: Get patients by batch order
+      operationId: get-patients-by-batch
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PatientReference'
+                type: array
+          description: OK
+      summary: Get patients by batch order
+      tags:
+      - Batch Orders
+  /batchOrders/{id}:
+    get:
+      description: Get batch order by id
+      operationId: get-batch-by-id
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOrder'
+          description: OK
+      summary: Get batch order by id
+      tags:
+      - Batch Orders
+  /batchOrders:
+    get:
+      description: Gets all orders visible to user
+      operationId: get-batch-orders
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BatchOrderReference'
+                type: array
+          description: OK
+      summary: Get all batch orders
+      tags:
+      - Batch Orders
+    post:
+      description: Add new batch order
+      operationId: add-new-batch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchOrder'
+        description: New order
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOrderReference'
+          description: Created
+      summary: Add a new batch order
+      tags:
+      - Batch Orders
+  /orders/{id}:
+    get:
+      description: Get order by id
+      operationId: get-order-by-id
+      parameters:
+      - description: Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: OK
+      summary: Get orders by id
+      tags:
+      - Orders
+  /orders:
+    get:
+      description: Get-orders
+      operationId: get-orders
+      parameters:
+      - description: Query
+        explode: true
+        in: query
+        name: query
+        required: false
+        schema:
+          title: message
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Order'
+                type: array
+          description: OK
+      summary: Get orders
+      tags:
+      - Orders
+    post:
+      description: Add new order
+      operationId: add-new-order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+        description: New order
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReference'
+          description: Created
+      summary: Add a new order
+      tags:
+      - Orders
+  /patients/{id}:
+    get:
+      description: Get patient by id
+      operationId: get-patient-by-id
+      parameters:
+      - description: Patient ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+          description: OK
+      summary: Get patient by id
+      tags:
+      - Patients
+  /patients:
+    post:
+      description: Add new patient
+      operationId: add-new-patient
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Patient'
+        description: New patient
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientReference'
+          description: Created
+      summary: Add a new patient
+      tags:
+      - Patients
+  /samples/{id}:
+    get:
+      description: Get sample by id
+      operationId: get-sample-by-id
+      parameters:
+      - description: Sample ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+          description: OK
+      summary: Get sample by id
+      tags:
+      - Samples
+  /samples:
+    get:
+      description: Get samples
+      operationId: get-samples
+      parameters:
+      - description: Query
+        explode: true
+        in: query
+        name: query
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Sample'
+                type: array
+          description: OK
+      summary: Get samples
+      tags:
+      - Samples
+    post:
+      description: Add new sample
+      operationId: add-new-sample
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sample'
+        description: New sample details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+          description: Sample created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Bad request
+      summary: Create a new sample
+      tags:
+      - Samples
+  /services/{id}:
+    delete:
+      description: Delete service by id
+      operationId: delete-service-by-id
+      parameters:
+      - description: The ID of the service to delete
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Service successfully deleted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Bad request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Service not found
+      summary: Delete a service by ID
+      tags:
+      - Service
+    get:
+      description: Get service by id
+      operationId: get-service-by-id
+      parameters:
+      - description: The ID of the service to retrieve
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: Service details retrieved
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Service not found
+      summary: Get a service by ID
+      tags:
+      - Service
+    put:
+      description: Update service
+      operationId: update-service
+      parameters:
+      - description: The ID of the service to update
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+        description: Updated service details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: Service updated
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Bad request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Service not found
+      summary: Update a service by ID
+      tags:
+      - Service
+  /services:
+    get:
+      description: Get services
+      operationId: get-services
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ServiceReference'
+                type: array
+          description: List of services
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Server error
+      summary: Get all services
+      tags:
+      - Service
+    post:
+      description: Add new service
+      operationId: add-new-service
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+        description: New service details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceReference'
+          description: Service created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/add_new_sample_400_response'
+          description: Bad request
+      summary: Create a new service
+      tags:
+      - Service
+  /users/{id}:
+    delete:
+      description: Delete user
+      operationId: delete-user
+      parameters:
+      - description: The ID of the user to retrieve
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: User deleted
+        "404":
+          description: User not found
+      summary: Delete user
+      tags:
+      - User
+    get:
+      description: Get user by id
+      operationId: get-user-by-id
+      parameters:
+      - description: The ID of the user to retrieve
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          title: message
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User details retrieved
+        "404":
+          description: User not found
+      summary: Get a single user by ID
+      tags:
+      - User
+    put:
+      description: Update user
+      operationId: update-user
+      parameters:
+      - description: The ID of the user to retrieve
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        description: Updated user details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User details updated
+        "404":
+          description: User not found
+      summary: Update user details
+      tags:
+      - User
+  /users:
+    get:
+      description: Get users
+      operationId: get-users
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/UserReference'
+                type: array
+          description: User details retrieved
+        "404":
+          description: User not found
+      summary: Get user details
+      tags:
+      - User
+    post:
+      description: Add new user
+      operationId: add-new-user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        description: New user details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserReference'
+          description: User created
+      summary: Create a new user
+      tags:
+      - User
+components:
+  schemas:
+    ObjectID:
+      description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+      pattern: "^[0-9a-f]{24}$"
+      title: ObjectID
+      type: string
+      x-faker: database.mongodbObjectId
+    BatchOrder:
+      example:
+        notes: notes
+        batchCode: batchCode
+        orderCount: 0.8008281904610115
+        status: DRAFT
+        sendingInstitution:
+          data:
+            address: address
+            name: name
+          id: id
+        order:
+        - id: id
+        - id: id
+        dateUpdated: 2000-01-23T04:56:07.000+00:00
+      properties:
+        batchCode:
+          title: batchCode
+          type: string
+          x-faker:
+            helpers.replaceSymbolWithNumber: PGC-#####
+        status:
+          enum:
+          - DRAFT
+          - CONFIRMED
+          - FOR INSPECTION
+          - FOR PROCESSING
+          - PROCESSING
+          - FOR APPROVAL
+          - COMPLETE
+          readOnly: true
+          title: status
+          type: string
+        sendingInstitution:
+          $ref: '#/components/schemas/InstituteReference'
+        orderCount:
+          title: orderCount
+          type: number
+          x-faker:
+            datatype.number:
+              min: 1
+              max: 2
+        order:
+          items:
+            $ref: '#/components/schemas/OrderReference'
+          title: order
+          type: array
+        notes:
+          title: notes
+          type: string
+          x-faker:
+            lorem.paragraph:
+              sentenceCount: 1
+        dateUpdated:
+          format: date-time
+          readOnly: true
+          title: dateUpdated
+          type: string
+          x-faker: date.past
+      title: BatchOrder
+    BatchOrderReference:
+      example:
+        data:
+          notes: notes
+          batchCode: batchCode
+          orderCount: 0.8008281904610115
+          status: DRAFT
+          sendingInstitution:
+            data:
+              address: address
+              name: name
+            id: id
+          order:
+          - id: id
+          - id: id
+          dateUpdated: 2000-01-23T04:56:07.000+00:00
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/BatchOrder'
+      required:
+      - data
+      - id
+      title: BatchOrderReference
+    Institute:
+      additionalProperties: true
+      example:
+        address: address
+        name: name
+      properties:
+        name:
+          type: string
+          x-faker: company.name
+        address:
+          type: string
+          x-faker: address.streetAddress
+      title: Institute
+    InstituteReference:
+      example:
+        data:
+          address: address
+          name: name
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/Institute'
+      required:
+      - data
+      - id
+      title: InstituteReference
+    Order:
+      description: ""
+      example:
+        patient:
+          data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - id: id
+            - id: id
+            patientCode: patientCode
+          id: id
+        service:
+          data:
+            price: 0.8008281904610115
+            name: name
+            answers: "{}"
+          id: id
+        orderCode: orderCode
+        sample:
+          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+          patient:
+            data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - id: id
+              - id: id
+              patientCode: patientCode
+            id: id
+          service:
+            data:
+              price: 0.8008281904610115
+              name: name
+              answers: "{}"
+            id: id
+          sampleCode: sampleCode
+          batchOrder:
+            data:
+              notes: notes
+              batchCode: batchCode
+              orderCount: 0.8008281904610115
+              status: DRAFT
+              sendingInstitution:
+                data:
+                  address: address
+                  name: name
+                id: id
+              order:
+              - id: id
+              - id: id
+              dateUpdated: 2000-01-23T04:56:07.000+00:00
+            id: id
+          sampleType: Blood
+          status: FOR RECEIVING
+          sampleBarcode: sampleBarcode
+        status: DRAFT
+      properties:
+        orderCode:
+          title: orderCode
+          type: string
+          x-faker:
+            helpers.replaceSymbolWithNumber: PGC-#####
+        sample:
+          $ref: '#/components/schemas/Sample'
+        patient:
+          $ref: '#/components/schemas/PatientReference'
+        status:
+          enum:
+          - DRAFT
+          - SUBMITTED
+          - CONFIRMED
+          - FOR_INSPECTION
+          - FOR_PROCESSING
+          - PROCESSING
+          - FOR_APPROVAL
+          - COMPLETE
+          title: status
+          type: string
+        service:
+          $ref: '#/components/schemas/ServiceReference'
+      title: Order
+    OrderReference:
+      example:
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+      required:
+      - id
+      title: OrderReference
+    NewOrder:
+      allOf:
+      - $ref: '#/components/schemas/Order'
+      - type: object
+      example:
+        patient:
+          data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - id: id
+            - id: id
+            patientCode: patientCode
+          id: id
+        service:
+          data:
+            price: 0.8008281904610115
+            name: name
+            answers: "{}"
+          id: id
+        orderCode: orderCode
+        sample:
+          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+          patient:
+            data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - id: id
+              - id: id
+              patientCode: patientCode
+            id: id
+          service:
+            data:
+              price: 0.8008281904610115
+              name: name
+              answers: "{}"
+            id: id
+          sampleCode: sampleCode
+          batchOrder:
+            data:
+              notes: notes
+              batchCode: batchCode
+              orderCount: 0.8008281904610115
+              status: DRAFT
+              sendingInstitution:
+                data:
+                  address: address
+                  name: name
+                id: id
+              order:
+              - id: id
+              - id: id
+              dateUpdated: 2000-01-23T04:56:07.000+00:00
+            id: id
+          sampleType: Blood
+          status: FOR RECEIVING
+          sampleBarcode: sampleBarcode
+        status: DRAFT
+      title: NewOrder
+    Patient:
+      example:
+        firstName: firstName
+        lastName: lastName
+        sex: Male
+        middleName: middleName
+        suffix: suffix
+        birthDate: 2000-01-23
+        samples:
+        - id: id
+        - id: id
+        patientCode: patientCode
+      properties:
+        patientCode:
+          title: patientCode
+          type: string
+          x-faker:
+            helpers.replaceSymbolWithNumber: HOSP-########
+        firstName:
+          title: firstName
+          type: string
+          x-faker: name.firstName
+        lastName:
+          title: lastName
+          type: string
+          x-faker: name.lastName
+        middleName:
+          title: middleName
+          type: string
+          x-faker: name.middleName
+        suffix:
+          title: suffix
+          type: string
+          x-faker: name.suffix
+        birthDate:
+          format: date
+          title: birthDate
+          type: string
+        sex:
+          enum:
+          - Male
+          - Female
+          - Other
+          title: sex
+          type: string
+        samples:
+          items:
+            $ref: '#/components/schemas/SampleReference'
+          title: samples
+          type: array
+      title: Patient
+    PatientReference:
+      example:
+        data:
+          firstName: firstName
+          lastName: lastName
+          sex: Male
+          middleName: middleName
+          suffix: suffix
+          birthDate: 2000-01-23
+          samples:
+          - id: id
+          - id: id
+          patientCode: patientCode
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/Patient'
+      required:
+      - data
+      - id
+      title: PatientReference
+    NewPatient:
+      allOf:
+      - $ref: '#/components/schemas/Patient'
+      - type: object
+      required:
+      - firstName
+      - lastName
+    Sample:
+      example:
+        sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+        patient:
+          data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - id: id
+            - id: id
+            patientCode: patientCode
+          id: id
+        service:
+          data:
+            price: 0.8008281904610115
+            name: name
+            answers: "{}"
+          id: id
+        sampleCode: sampleCode
+        batchOrder:
+          data:
+            notes: notes
+            batchCode: batchCode
+            orderCount: 0.8008281904610115
+            status: DRAFT
+            sendingInstitution:
+              data:
+                address: address
+                name: name
+              id: id
+            order:
+            - id: id
+            - id: id
+            dateUpdated: 2000-01-23T04:56:07.000+00:00
+          id: id
+        sampleType: Blood
+        status: FOR RECEIVING
+        sampleBarcode: sampleBarcode
+      properties:
+        sampleCode:
+          title: sampleCode
+          type: string
+          x-faker:
+            helpers.replaceSymbolWithNumber: PGC-#####-###
+        status:
+          enum:
+          - FOR RECEIVING
+          - RECEIVED
+          - PASSED INSPECTION
+          - FAILED INSPECTION
+          - FOR PROCESSING
+          - PROCESSING
+          - PROCESSED
+          title: status
+          type: string
+        sampleType:
+          $ref: '#/components/schemas/SampleType'
+        patient:
+          $ref: '#/components/schemas/PatientReference'
+        service:
+          $ref: '#/components/schemas/ServiceReference'
+        batchOrder:
+          $ref: '#/components/schemas/BatchOrderReference'
+        sampleBarcode:
+          title: sampleBarcode
+          type: string
+          x-faker:
+            helpers.replaceSymbolWithNumber: PGC-#####-###
+        sampleCollectionDate:
+          format: date-time
+          title: sampleCollectionDate
+          type: string
+      title: Sample
+    SampleReference:
+      example:
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+      required:
+      - id
+      title: SampleReference
+    SampleType:
+      enum:
+      - Blood
+      - Tissue
+      title: SampleType
+      type: string
+    Service:
+      additionalProperties: true
+      example:
+        price: 0.8008281904610115
+        name: name
+        answers: "{}"
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+          x-faker:
+            datatype.number:
+              min: 1
+              max: 200
+        answers:
+          type: object
+      title: Service
+    ServiceReference:
+      example:
+        data:
+          price: 0.8008281904610115
+          name: name
+          answers: "{}"
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/Service'
+      required:
+      - data
+      - id
+      title: ServiceReference
+    User:
+      example:
+        firstName: firstName
+        lastName: lastName
+        emailVerified: true
+        avatarURL: avatarURL
+        email: email
+        createDate: 2000-01-23T04:56:07.000+00:00
+      properties:
+        firstName:
+          title: firstName
+          type: string
+          x-faker: name.firstName
+        lastName:
+          title: lastName
+          type: string
+          x-faker: name.lastName
+        email:
+          format: email
+          title: email
+          type: string
+          x-faker: internet.email
+        emailVerified:
+          description: Set to true if the user's email has been verified.
+          title: emailVerified
+          type: boolean
+        createDate:
+          description: The date that the user was created.
+          format: date-time
+          title: createDate
+          type: string
+          x-faker: date.past
+        avatarURL:
+          title: avatarURL
+          type: string
+          x-faker: image.avatar
+      required:
+      - email
+      - emailVerified
+      - firstName
+      - lastName
+      title: User
+    UserReference:
+      example:
+        data:
+          firstName: firstName
+          lastName: lastName
+          emailVerified: true
+          avatarURL: avatarURL
+          email: email
+          createDate: 2000-01-23T04:56:07.000+00:00
+        id: id
+      properties:
+        id:
+          description: A 24-character hexadecimal string representing a MongoDB ObjectId.
+          pattern: "^[0-9a-f]{24}$"
+          title: ObjectID
+          type: string
+          x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/User'
+      required:
+      - data
+      - id
+      title: UserReference
+    add_new_sample_400_response:
+      example:
+        message: message
+      properties:
+        message:
+          title: message
+          type: string
+      title: add_new_sample_400_response
+x-internal: true

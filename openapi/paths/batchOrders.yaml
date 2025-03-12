@@ -1,0 +1,33 @@
+get:
+  summary: Get all batch orders
+  tags: [Batch Orders]
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../components/schemas/BatchOrder/BatchOrderReference.yaml'
+  operationId: get-batch-orders
+  description: Gets all orders visible to user
+post:
+  summary: Add a new batch order
+  tags: [Batch Orders]
+  requestBody:
+    description: New order
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/BatchOrder/BatchOrder.yaml'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/BatchOrder/BatchOrderReference.yaml'
+  operationId: add-new-batch
+  description: Add new batch order

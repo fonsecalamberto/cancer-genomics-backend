@@ -1,0 +1,40 @@
+post:
+  summary: Add a new order
+  tags: [Orders]
+  requestBody:
+    description: New order
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/Order/NewOrder.yaml'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Order/OrderReference.yaml'
+  operationId: add-new-order
+  description: Add new order
+get:
+  summary: Get orders
+  parameters:
+    - name: query
+      in: query
+      description: Query
+      required: false
+      schema: 
+        type: string
+  tags: [Orders]
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../components/schemas/Order/Order.yaml'
+  operationId: get-orders
+  description: Get-orders

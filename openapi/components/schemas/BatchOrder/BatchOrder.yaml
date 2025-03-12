@@ -1,0 +1,41 @@
+title: BatchOrder
+type: object
+properties:
+  batchCode:
+    type: string
+    x-faker: 
+      helpers.replaceSymbolWithNumber: PGC-#####
+  status:
+    type: string
+    enum:
+      - DRAFT
+      # - ORDERED
+      - CONFIRMED
+      - FOR INSPECTION
+      - FOR PROCESSING
+      - PROCESSING
+      - FOR APPROVAL
+      - COMPLETE
+    readOnly: true
+  sendingInstitution:
+    $ref: '../Institute/InstituteReference.yaml'
+  orderCount:
+    type: number
+    x-faker: 
+      datatype.number: 
+        min: 1
+        max: 2
+  order:
+    type: array
+    items:
+      $ref: '../Order/OrderReference.yaml'
+  notes:
+    type: string
+    x-faker:
+      lorem.paragraph:
+        sentenceCount: 1
+  dateUpdated:
+    type: string
+    format: date-time
+    x-faker: date.past
+    readOnly: true

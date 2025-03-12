@@ -1,0 +1,21 @@
+get:
+  summary: Get patients by batch order
+  parameters:
+    - name: id
+      in: path
+      description: Batch Order ID
+      required: true
+      schema: 
+        type: string
+  tags: [Batch Orders]
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../components/schemas/Patient/PatientReference.yaml'
+  operationId: get-patients-by-batch
+  description: Get patients by batch order

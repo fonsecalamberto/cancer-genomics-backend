@@ -1,0 +1,10 @@
+title: PatientReference
+type: object
+properties:
+  id:
+    $ref: '../common/ObjectID.yaml'
+  data:
+    $ref: './Patient.yaml'
+required:
+  - id
+  - data

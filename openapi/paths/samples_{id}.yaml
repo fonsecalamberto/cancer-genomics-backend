@@ -1,0 +1,19 @@
+get:
+  summary: Get sample by id
+  parameters:
+    - name: id
+      in: path
+      description: Sample ID
+      required: true
+      schema: 
+        type: string
+  tags: [Samples]
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Sample/Sample.yaml'
+  operationId: get-sample-by-id
+  description: Get sample by id

@@ -1,0 +1,10 @@
+title: InstituteReference
+type: object
+properties:
+  id:
+    $ref: '../common/ObjectID.yaml'
+  data:
+    $ref: './Institute.yaml'
+required:
+  - id
+  - data

@@ -1,0 +1,10 @@
+title: ServiceReference
+type: object
+properties:
+  id:
+    $ref: '../common/ObjectID.yaml'
+  data:
+    $ref: './Service.yaml'
+required:
+  - id
+  - data

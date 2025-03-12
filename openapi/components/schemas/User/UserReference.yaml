@@ -1,0 +1,10 @@
+title: UserReference
+type: object
+properties:
+  id:
+    $ref: '../common/ObjectID.yaml'
+  data:
+    $ref: './User.yaml'
+required:
+  - id
+  - data

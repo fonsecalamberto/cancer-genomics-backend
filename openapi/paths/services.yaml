@@ -1,0 +1,51 @@
+post:
+  summary: Create a new service
+  tags: [Service]
+  requestBody:
+    description: New service details
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/Service/Service.yaml'
+  responses:
+    '201':
+      description: Service created
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Service/ServiceReference.yaml'
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+  operationId: add-new-service
+  description: Add new service
+get:
+  summary: Get all services
+  tags: [Service]
+  responses:
+    '200':
+      description: List of services
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../components/schemas/Service/ServiceReference.yaml'
+    '500':
+      description: Server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+  operationId: get-services
+  description: Get services

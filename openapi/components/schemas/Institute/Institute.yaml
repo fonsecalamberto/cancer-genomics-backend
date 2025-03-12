@@ -1,0 +1,10 @@
+title: Institute
+type: object
+properties:
+  name:
+    type: string
+    x-faker: company.name
+  address:
+    type: string
+    x-faker: address.streetAddress
+additionalProperties: true

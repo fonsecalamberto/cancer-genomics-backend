@@ -1,0 +1,19 @@
+get:
+  summary: Get batch order by id
+  parameters:
+  - name: id
+    in: path
+    description: Batch Order ID
+    required: true
+    schema: 
+        type: string
+  tags: [Batch Orders]
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/BatchOrder/BatchOrder.yaml'
+  operationId: get-batch-by-id
+  description: Get batch order by id

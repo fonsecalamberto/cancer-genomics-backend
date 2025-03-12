@@ -1,0 +1,25 @@
+title: Order
+type: object
+properties:
+  orderCode:
+    type: string
+    x-faker: 
+      helpers.replaceSymbolWithNumber: PGC-#####
+  sample:
+    $ref: '../Sample/Sample.yaml'
+  patient:
+    $ref: '../Patient/PatientReference.yaml'
+  status:
+    type: string
+    enum:
+      - DRAFT
+      - SUBMITTED
+      - CONFIRMED
+      - FOR_INSPECTION
+      - FOR_PROCESSING
+      - PROCESSING
+      - FOR_APPROVAL
+      - COMPLETE
+  service:
+    $ref: '../Service/ServiceReference.yaml'
+description: ''

@@ -1,0 +1,19 @@
+post:
+  summary: Add a new patient
+  tags: [Patients]
+  requestBody:
+    description: New patient
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/Patient/Patient.yaml'
+  responses:
+    '201':
+      description: Created
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Patient/PatientReference.yaml'
+  operationId: add-new-patient
+  description: Add new patient

@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: cancer-genomics-api
+  version: '1.0'
+servers:
+  - url: 'http://localhost:4010'
+paths:
+  /batchOrders/{id}/patients:
+    $ref: paths/batchOrders_{id}_patients.yaml
+  /batchOrders/{id}:
+    $ref: paths/batchOrders_{id}.yaml
+  /batchOrders:
+    $ref: paths/batchOrders.yaml
+  /orders/{id}: 
+    $ref: paths/orders_{id}.yaml
+  /orders:
+    $ref: paths/orders.yaml
+  /patients/{id}: 
+    $ref: paths/patients_{id}.yaml
+  /patients:
+    $ref: paths/patients.yaml
+  /samples/{id}: 
+    $ref: paths/samples_{id}.yaml
+  /samples:
+    $ref: paths/samples.yaml
+  /services/{id}: 
+    $ref: paths/services_{id}.yaml
+  /services:
+    $ref: paths/services.yaml
+  /users/{id}: 
+    $ref: paths/users_{id}.yaml
+  /users: 
+    $ref: paths/users.yaml
+components:
+  schemas:
+    ObjectID:
+      $ref: ./components/schemas/common/ObjectID.yaml
+    BatchOrder:
+      $ref: ./components/schemas/BatchOrder/BatchOrder.yaml
+    BatchOrderReference:
+      $ref: ./components/schemas/BatchOrder/BatchOrderReference.yaml
+    Institute:
+      $ref: ./components/schemas/Institute/Institute.yaml
+    InstituteReference:
+      $ref: ./components/schemas/Institute/InstituteReference.yaml
+    Order:
+      $ref: ./components/schemas/Order/Order.yaml
+    OrderReference:
+      $ref: ./components/schemas/Order/OrderReference.yaml
+    NewOrder:
+      $ref: ./components/schemas/Order/NewOrder.yaml
+    Patient:
+      $ref: ./components/schemas/Patient/Patient.yaml
+    PatientReference:
+      $ref: ./components/schemas/Patient/PatientReference.yaml
+    NewPatient:
+      $ref: ./components/schemas/Patient/NewPatient.yaml
+    Sample:
+      $ref: ./components/schemas/Sample/Sample.yaml
+    SampleReference:
+      $ref: ./components/schemas/Sample/SampleReference.yaml
+    SampleType:
+      $ref: ./components/schemas/Sample/SampleType.yaml
+    Service:
+      $ref: ./components/schemas/Service/Service.yaml
+    ServiceReference:
+      $ref: ./components/schemas/Service/ServiceReference.yaml
+    User:
+      $ref: ./components/schemas/User/User.yaml
+    UserReference:
+      $ref: ./components/schemas/User/UserReference.yaml
+x-internal: true
