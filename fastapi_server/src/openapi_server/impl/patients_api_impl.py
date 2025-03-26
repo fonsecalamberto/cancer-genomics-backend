@@ -43,7 +43,7 @@ class PatientsApiImpl(BasePatientsApi):
         return PatientReference(id=patient_id)
     
     # This is just an example, roles needed for this operation must be updated
-    @require_role(['admin', 'doctor', 'nurse', 'viewer'], "You don't have permission to view patient information")
+    @require_role(['admin', 'doctor', 'nurse', 'viewer'], "Only admins, doctors, nurses and viewers can view patient information")
     async def get_patient_by_id(self, id: str) -> Patient:
         """
         Get a patient by their ID
