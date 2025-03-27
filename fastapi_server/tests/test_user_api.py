@@ -5,9 +5,10 @@ from fastapi.testclient import TestClient
 
 from pydantic import Field, StrictStr  # noqa: F401
 from typing import Any, List  # noqa: F401
+import pytest
 from typing_extensions import Annotated  # noqa: F401
 from cancer_genomics_api.models.user import User  # noqa: F401
-from cancer_genomics_api.models.user_reference import UserReference  # noqa: F401
+from cancer_genomics_api.models.user_reference import UserReference
 
 
 def test_add_new_user(client: TestClient):
@@ -15,20 +16,22 @@ def test_add_new_user(client: TestClient):
 
     Create a new user
     """
-    user = {"first_name":"firstName","last_name":"lastName","email_verified":1,"avatar_url":"avatarURL","email":"email","create_date":"2000-01-23T04:56:07.000+00:00"}
+    user = {"first_name":"firstName","last_name":"lastName","email_verified":True,"avatar_url":"avatarURL","email":"email","create_date":"2000-01-23T04:56:07.000+00:00"}
 
     headers = {
     }
     # uncomment below to make a request
-    #response = client.request(
-    #    "POST",
-    #    "/users",
-    #    headers=headers,
-    #    json=user,
-    #)
+    response = client.request(
+       "POST",
+       "/users",
+       headers=headers,
+       json=user,
+    )
+
+    print(response.content)
 
     # uncomment below to assert the status code of the HTTP response
-    #assert response.status_code == 200
+    assert response.status_code == 200
 
 
 def test_delete_user(client: TestClient):
