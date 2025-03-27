@@ -23,8 +23,8 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
-from cancer_genomics_api.models.institute_reference import InstituteReference
-from cancer_genomics_api.models.order_reference import OrderReference
+from src.cancer_genomics_api.models.institute_reference import InstituteReference
+from src.cancer_genomics_api.models.order_reference import OrderReference
 try:
     from typing import Self
 except ImportError:

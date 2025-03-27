@@ -22,7 +22,7 @@ import json
 
 from pydantic import ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cancer_genomics_api.models.object import object
+from src.cancer_genomics_api.models.object import object
 try:
     from typing import Self
 except ImportError:
