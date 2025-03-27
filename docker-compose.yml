@@ -1,0 +1,35 @@
+services:
+  cancer-genomics-db:
+    image: mongo
+    ports:
+      - 27017:27017
+    expose:
+      - 27017
+    volumes:
+      - cancer-genomics:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+    healthcheck:
+      test: mongosh --eval 'db.runCommand("ping").ok' --quiet
+    networks:
+      - cancer-genomics-net
+  cancer-genomics-mongo-express:
+    image: mongo-express
+    environment:  
+      ME_CONFIG_MONGODB_URL: mongodb://root:password@cancer-genomics-db:27017
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: password
+    ports:
+      - 8081:8081
+    expose:
+      - 8081
+    networks:
+      - cancer-genomics-net
+
+volumes:
+  cancer-genomics:
+
+networks:
+  cancer-genomics-net:
+   external: false
