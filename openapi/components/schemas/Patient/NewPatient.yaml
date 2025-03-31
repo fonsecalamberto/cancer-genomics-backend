@@ -1,6 +1,0 @@
-allOf:
-  - $ref: './Patient.yaml'
-  - type: object
-required:
-  - firstName
-  - lastName

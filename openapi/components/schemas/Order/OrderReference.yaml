@@ -1,7 +1,0 @@
-title: OrderReference
-type: object
-properties:
-  id:
-    $ref: '../common/ObjectID.yaml'
-required:
-  - id

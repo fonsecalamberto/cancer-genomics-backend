@@ -1,7 +1,0 @@
-title: LoginResponse
-type: object
-properties:
-  token:
-    type: string
-  user:
-    $ref: './User.yaml'

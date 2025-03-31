@@ -53,6 +53,8 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+# UNCOMMENT LATER WHEN KEYCLOAK IS SET UP
+
 # Setup authentication
 setup_auth(app)
 

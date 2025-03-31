@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import List
+
+from pydantic import BaseModel
 from src.cancer_genomics_api.apis.user_api import BaseUserApi
 from src.cancer_genomics_api.models.user import User
 from src.cancer_genomics_api.models.user_reference import UserReference
@@ -68,21 +70,12 @@ class UserApiImpl(BaseUserApi):
         """
         result = await UserDocument.aggregate([
             {
-                "$match": {}
-            },
-            {
                 "$project": {
-                    "id": 1,
-                    "data": {
-                        "$setField": {
-                            "field": "id",
-                            "input": "$$ROOT",
-                            "value": "$$REMOVE"
-                        }
-                    }
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
                 }
             }
-        ], projection_model=UserReference)
+        ], projection_model=UserReference).to_list()
 
         return result
     
@@ -97,7 +90,7 @@ class UserApiImpl(BaseUserApi):
         Returns:
             User: The newly saved user data
         """
-        new_user = UserDocument(id=id, **user)
+        new_user = UserDocument(id=id, **user.__dict__)
         result = await new_user.replace()
         
         return result

@@ -16,7 +16,7 @@ class PatientsApiImpl(BasePatientsApi):
     """
     
     # This is just an example, roles needed for this operation must be updated
-    @require_role(['admin', 'doctor', 'nurse'], "Only admins, doctors and nurses can add patients")
+    # @require_role(['admin', 'doctor', 'nurse'], "Only admins, doctors and nurses can add patients")
     async def add_new_patient(self, patient: Patient) -> PatientReference:
         """
         Add a new patient to the system

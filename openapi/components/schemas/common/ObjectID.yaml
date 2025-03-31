@@ -1,5 +1,0 @@
-title: ObjectID
-type: string
-pattern: ^[0-9a-f]{24}$
-description: A 24-character hexadecimal string representing a MongoDB ObjectId.
-x-faker: database.mongodbObjectId

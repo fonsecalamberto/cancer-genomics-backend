@@ -22,6 +22,7 @@ class ThreadSafeCounter():
 
 class CountableObject(str, Enum):
     batch = 'batch'
+    patient = 'patient'
 
 counters = {obj: ThreadSafeCounter() for obj in [e.value for e in CountableObject]}
 

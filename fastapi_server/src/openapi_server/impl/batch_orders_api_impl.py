@@ -55,20 +55,11 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
     async def get_batch_orders(self) -> List[BatchOrderReference]:
         result = await BatchOrderDocument.aggregate([
             {
-                "$match": {}
-            },
-            {
                 "$project": {
-                    "id": 1,
-                    "data": {
-                        "$setField": {
-                            "field": "id",
-                            "input": "$$ROOT",
-                            "value": "$$REMOVE"
-                        }
-                    }
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
                 }
             }
-        ], projection_model=BatchOrderReference)
+        ], projection_model=BatchOrderReference).to_list()
 
         return result

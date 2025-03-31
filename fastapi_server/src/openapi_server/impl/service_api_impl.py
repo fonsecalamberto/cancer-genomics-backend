@@ -8,6 +8,7 @@ from cancer_genomics_api.apis.service_api_base import BaseServiceApi
 from cancer_genomics_api.models.add_new_sample400_response import AddNewSample400Response
 from cancer_genomics_api.models.service import Service
 from cancer_genomics_api.models.service_reference import ServiceReference
+from openapi_server.impl.odm_models import ServiceDocument
 
 # Simple in-memory database for demonstration
 service_db: Dict[str, Service] = {}
@@ -27,7 +28,14 @@ class ServiceApiImpl(BaseServiceApi):
         Returns:
             A reference to the created service
         """
-        raise HTTPException(status_code=500, detail="Not implemented")
+
+        new_service = ServiceDocument(
+            **service.__dict__,
+        )
+        result = await new_service.save()
+        service_ref = ServiceReference(id=str(result.id), data=result.model_dump())
+
+        return service_ref
 
     async def delete_service_by_id(self, id: str) -> AddNewSample400Response:
         """
@@ -39,6 +47,11 @@ class ServiceApiImpl(BaseServiceApi):
         Returns:
             Response confirming the deletion
         """
+        service = await ServiceDocument.get(id)
+
+        if service is not None:
+            await service.delete()
+
         raise HTTPException(status_code=500, detail="Not implemented")
 
     async def get_service_by_id(self, id: str) -> Service:
@@ -51,7 +64,9 @@ class ServiceApiImpl(BaseServiceApi):
         Returns:
             The service information
         """
-        raise HTTPException(status_code=500, detail="Not implemented")
+        service = await ServiceDocument.get(id)
+
+        return service
 
     async def get_services(self) -> List[ServiceReference]:
         """
@@ -60,7 +75,16 @@ class ServiceApiImpl(BaseServiceApi):
         Returns:
             List of service references
         """
-        raise HTTPException(status_code=500, detail="Not implemented")
+        result = await ServiceDocument.aggregate([
+            {
+                "$project": {
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
+                }
+            }
+        ], projection_model=ServiceReference).to_list()
+
+        return result
 
     async def update_service(self, id: str, service: Service) -> Service:
         """
@@ -73,4 +97,7 @@ class ServiceApiImpl(BaseServiceApi):
         Returns:
             The updated service information
         """
-        raise HTTPException(status_code=500, detail="Not implemented")
+        new_service = ServiceDocument(id=id, **service.__dict__)
+        result = await new_service.replace()
+        
+        return result

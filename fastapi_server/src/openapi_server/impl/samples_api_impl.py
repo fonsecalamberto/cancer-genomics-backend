@@ -5,10 +5,8 @@ from fastapi import HTTPException
 from cancer_genomics_api.apis.samples_api_base import BaseSamplesApi
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
-from cancer_genomics_api.models.patient_reference import PatientReference
-
-# Simple in-memory database for demonstration
-sample_db: Dict[str, Sample] = {}
+from fastapi_server.object_counters import issue_object_code
+from openapi_server.impl.odm_models import SampleDocument
 
 class SamplesApiImpl(BaseSamplesApi):
     """
@@ -25,22 +23,18 @@ class SamplesApiImpl(BaseSamplesApi):
         Returns:
             A reference to the created sample
         """
-        # Generate a unique ID for the sample
-        sample_id = str(uuid4())
-        
-        # Generate a sample code for tracking
-        if not sample.sample_code:
-            sample.sample_code = f"PGC-{sample_id[:5]}-{sample_id[5:8]}"
-        
-        # Set initial status if not provided
-        if not sample.status:
-            sample.status = "FOR RECEIVING"
-        
-        # Store the sample in our "database"
-        sample_db[sample_id] = sample
-        
-        # Return a reference to the created sample
-        return SampleReference(id=sample_id)
+        batch_code_sample = sample.batch_order.data.batch_code
+
+        # TODO: address sample code counter
+        new_sample = SampleDocument(
+            **sample.__dict__,
+            sampleCode=batch_code_sample + "0000", 
+            status='FOR RECEIVING'
+        )
+        result = await new_sample.save()
+        sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
+
+        return sample_ref
     
     async def get_sample_by_id(self, id: str) -> Sample:
         """
@@ -52,12 +46,9 @@ class SamplesApiImpl(BaseSamplesApi):
         Returns:
             The sample information
         """
-        # Return the sample from our "database"
-        if id in sample_db:
-            return sample_db[id]
+        result = await SampleDocument.get(id)
         
-        # If sample doesn't exist, raise a 404 Not Found error
-        raise HTTPException(status_code=404, detail=f"Sample with ID {id} not found")
+        return result
     
     async def get_samples(self) -> List[SampleReference]:
         """
@@ -67,7 +58,13 @@ class SamplesApiImpl(BaseSamplesApi):
             List of sample references
         """
         # Return references to all samples
-        return [
-            SampleReference(id=sample_id)
-            for sample_id in sample_db.keys()
-        ] 
+        result = await SampleDocument.aggregate([
+            {
+                "$project": {
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
+                }
+            }
+        ], projection_model=SampleReference).to_list()
+
+        return result
