@@ -1,0 +1,3 @@
+[submodule "openapi"]
+	path = openapi
+	url = git@gitlab.pgc.up.edu.ph:cancer-genomics/specification.git
