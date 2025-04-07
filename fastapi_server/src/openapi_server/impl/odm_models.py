@@ -39,6 +39,8 @@ class UserDocument(Document, User):
     class Settings:
         name = "users"
 
+# Special collection for keeping count of batches
+
 document_models = [
     BatchOrderDocument,
     PatientDocument,

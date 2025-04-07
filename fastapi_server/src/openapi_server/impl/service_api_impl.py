@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from cancer_genomics_api.apis.service_api_base import BaseServiceApi
-from cancer_genomics_api.models.add_new_sample400_response import AddNewSample400Response
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.service import Service
 from cancer_genomics_api.models.service_reference import ServiceReference
 from openapi_server.impl.odm_models import ServiceDocument
@@ -37,7 +37,7 @@ class ServiceApiImpl(BaseServiceApi):
 
         return service_ref
 
-    async def delete_service_by_id(self, id: str) -> AddNewSample400Response:
+    async def delete_service_by_id(self, id: str) -> MessageResponse:
         """
         Delete a service by its ID
         
