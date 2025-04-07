@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 from pydantic import Field, StrictStr  # noqa: F401
 from typing import List  # noqa: F401
 from typing_extensions import Annotated  # noqa: F401
-from cancer_genomics_api.models.add_new_sample400_response import AddNewSample400Response  # noqa: F401
 from cancer_genomics_api.models.service import Service  # noqa: F401
 from cancer_genomics_api.models.service_reference import ServiceReference  # noqa: F401
 
