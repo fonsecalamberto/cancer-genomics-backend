@@ -26,7 +26,7 @@ from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
-from cancer_genomics_api.models.add_new_sample400_response import AddNewSample400Response
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.service import Service
 from cancer_genomics_api.models.service_reference import ServiceReference
 
@@ -42,7 +42,7 @@ for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     "/services",
     responses={
         201: {"model": ServiceReference, "description": "Service created"},
-        400: {"model": AddNewSample400Response, "description": "Bad request"},
+        400: {"model": MessageResponse, "description": "Bad request"},
     },
     tags=["Service"],
     summary="Create a new service",
@@ -60,9 +60,9 @@ async def add_new_service(
 @router.delete(
     "/services/{id}",
     responses={
-        200: {"model": AddNewSample400Response, "description": "Service successfully deleted"},
-        400: {"model": AddNewSample400Response, "description": "Bad request"},
-        404: {"model": AddNewSample400Response, "description": "Service not found"},
+        200: {"model": MessageResponse, "description": "OK"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["Service"],
     summary="Delete a service by ID",
@@ -70,7 +70,7 @@ async def add_new_service(
 )
 async def delete_service_by_id(
     id: Annotated[StrictStr, Field(description="The ID of the service to delete")] = Path(..., description="The ID of the service to delete"),
-) -> AddNewSample400Response:
+) -> MessageResponse:
     """Delete service by id"""
     if not BaseServiceApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
@@ -81,7 +81,7 @@ async def delete_service_by_id(
     "/services/{id}",
     responses={
         200: {"model": Service, "description": "Service details retrieved"},
-        404: {"model": AddNewSample400Response, "description": "Service not found"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["Service"],
     summary="Get a service by ID",
@@ -100,7 +100,7 @@ async def get_service_by_id(
     "/services",
     responses={
         200: {"model": List[ServiceReference], "description": "List of services"},
-        500: {"model": AddNewSample400Response, "description": "Server error"},
+        500: {"model": MessageResponse, "description": "Server error"},
     },
     tags=["Service"],
     summary="Get all services",
@@ -118,8 +118,8 @@ async def get_services(
     "/services/{id}",
     responses={
         200: {"model": Service, "description": "Service updated"},
-        400: {"model": AddNewSample400Response, "description": "Bad request"},
-        404: {"model": AddNewSample400Response, "description": "Service not found"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["Service"],
     summary="Update a service by ID",

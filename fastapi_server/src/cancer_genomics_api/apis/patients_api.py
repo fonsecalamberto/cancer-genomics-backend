@@ -24,6 +24,7 @@ from fastapi import (  # noqa: F401
 
 from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
+from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
@@ -52,6 +53,23 @@ async def add_new_patient(
     if not BasePatientsApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BasePatientsApi.subclasses[0]().add_new_patient(patient)
+
+
+@router.get(
+    "/patients",
+    responses={
+        200: {"model": List[PatientReference], "description": "List of patients"},
+    },
+    tags=["Patients"],
+    summary="Get all patients",
+    response_model_by_alias=True,
+)
+async def get_all_patients(
+) -> List[PatientReference]:
+    """Get all patients"""
+    if not BasePatientsApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BasePatientsApi.subclasses[0]().get_all_patients()
 
 
 @router.get(

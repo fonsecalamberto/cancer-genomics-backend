@@ -20,9 +20,9 @@ import json
 
 
 
-from pydantic import ConfigDict, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from src.cancer_genomics_api.models.object import object
+from pydantic import ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
+from cancer_genomics_api.models.object import object
 try:
     from typing import Self
 except ImportError:
@@ -32,10 +32,13 @@ class Institute(object):
     """
     Institute
     """ # noqa: E501
-    name: Optional[StrictStr] = None
-    address: Optional[StrictStr] = None
+    id: Optional[StrictStr] = None
+    name: StrictStr
+    address: StrictStr
+    batch_order_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="batchOrderCounter")
+    patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["name", "address"]
+    __properties: ClassVar[List[str]] = ["id", "name", "address", "batchOrderCounter", "patientCounter"]
 
     model_config = {
         "populate_by_name": True,
@@ -93,8 +96,11 @@ class Institute(object):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "id": obj.get("id"),
             "name": obj.get("name"),
-            "address": obj.get("address")
+            "address": obj.get("address"),
+            "batchOrderCounter": obj.get("batchOrderCounter"),
+            "patientCounter": obj.get("patientCounter")
         })
         # store additional fields in additional_properties
         for _key in obj.keys():

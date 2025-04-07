@@ -3,6 +3,7 @@
 from typing import ClassVar, Dict, List, Tuple  # noqa: F401
 
 from pydantic import Field, StrictStr
+from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
@@ -19,6 +20,13 @@ class BasePatientsApi:
         patient: Annotated[Patient, Field(description="New patient")],
     ) -> PatientReference:
         """Add new patient"""
+        ...
+
+
+    async def get_all_patients(
+        self,
+    ) -> List[PatientReference]:
+        """Get all patients"""
         ...
 
 

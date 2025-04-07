@@ -100,7 +100,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
@@ -124,7 +123,6 @@ paths:
         name: query
         required: false
         schema:
-          title: message
           type: string
         style: form
       responses:
@@ -170,7 +168,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
@@ -184,6 +181,21 @@ paths:
       tags:
       - Patients
   /patients:
+    get:
+      description: Get all patients
+      operationId: get-all-patients
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PatientReference'
+                type: array
+          description: List of patients
+      summary: Get all patients
+      tags:
+      - Patients
     post:
       description: Add new patient
       operationId: add-new-patient
@@ -215,7 +227,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
@@ -271,11 +282,7 @@ paths:
                 $ref: '#/components/schemas/Sample'
           description: Sample created
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
-          description: Bad request
+          $ref: '#/components/responses/400'
       summary: Create a new sample
       tags:
       - Samples
@@ -290,27 +297,16 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
         "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
+          $ref: '#/components/responses/200-MessageResponse'
           description: Service successfully deleted
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
-          description: Bad request
+          $ref: '#/components/responses/400'
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
+          $ref: '#/components/responses/404'
           description: Service not found
       summary: Delete a service by ID
       tags:
@@ -325,7 +321,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
@@ -336,10 +331,7 @@ paths:
                 $ref: '#/components/schemas/Service'
           description: Service details retrieved
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
+          $ref: '#/components/responses/404'
           description: Service not found
       summary: Get a service by ID
       tags:
@@ -354,7 +346,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       requestBody:
@@ -372,16 +363,9 @@ paths:
                 $ref: '#/components/schemas/Service'
           description: Service updated
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
-          description: Bad request
+          $ref: '#/components/responses/400'
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
+          $ref: '#/components/responses/404'
           description: Service not found
       summary: Update a service by ID
       tags:
@@ -400,11 +384,7 @@ paths:
                 type: array
           description: List of services
         "500":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
-          description: Server error
+          $ref: '#/components/responses/500'
       summary: Get all services
       tags:
       - Service
@@ -426,11 +406,7 @@ paths:
                 $ref: '#/components/schemas/ServiceReference'
           description: Service created
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/add_new_sample_400_response'
-          description: Bad request
+          $ref: '#/components/responses/400'
       summary: Create a new service
       tags:
       - Service
@@ -451,6 +427,7 @@ paths:
         "204":
           description: User deleted
         "404":
+          $ref: '#/components/responses/404'
           description: User not found
       summary: Delete user
       tags:
@@ -465,7 +442,6 @@ paths:
         name: id
         required: true
         schema:
-          title: message
           type: string
         style: simple
       responses:
@@ -476,6 +452,7 @@ paths:
                 $ref: '#/components/schemas/User'
           description: User details retrieved
         "404":
+          $ref: '#/components/responses/404'
           description: User not found
       summary: Get a single user by ID
       tags:
@@ -507,6 +484,7 @@ paths:
                 $ref: '#/components/schemas/User'
           description: User details updated
         "404":
+          $ref: '#/components/responses/404'
           description: User not found
       summary: Update user details
       tags:
@@ -549,7 +527,92 @@ paths:
       summary: Create a new user
       tags:
       - User
+  /institutes:
+    get:
+      description: Retrieve a list of all registered institutes
+      operationId: get-institutes
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Institute'
+                type: array
+          description: Successful operation
+      summary: Get all institutes
+      tags:
+      - Institutes
+    post:
+      description: Add a new institute to the system
+      operationId: create-institute
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Institute'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Institute'
+          description: Institute created successfully
+      summary: Create a new institute
+      tags:
+      - Institutes
+  /institutes{id}:
+    get:
+      description: Retrieve a list of all registered institutes
+      operationId: get-institute-by-id
+      parameters:
+      - description: Institute ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Institute'
+                type: array
+          description: Successful operation
+      summary: Get all institutes
+      tags:
+      - Institutes
 components:
+  responses:
+    "400":
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageResponse'
+      description: Bad request
+    "404":
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageResponse'
+      description: Not found
+    "500":
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageResponse'
+      description: Server error
+    "200-MessageResponse":
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageResponse'
+      description: OK
   schemas:
     ObjectID:
       description: A 24-character hexadecimal string representing a MongoDB ObjectId.
@@ -559,18 +622,66 @@ components:
       x-faker: database.mongodbObjectId
     BatchOrder:
       example:
+        sampleCounter: 5.637376656633329
         notes: notes
         batchCode: batchCode
-        orderCount: 0.8008281904610115
+        orderCount: 1.4658129805029452
         status: DRAFT
         sendingInstitution:
           data:
             address: address
+            patientCounter: 6.027456183070403
             name: name
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            batchOrderCounter: 0.8008281904610115
           id: id
         order:
-        - id: id
-        - id: id
+        - patient:
+            data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - id: id
+              - id: id
+              patientCode: patientCode
+            id: id
+          service:
+            data:
+              price: 5.962133916683182
+              name: name
+              answers: "{}"
+            id: id
+          orderCode: orderCode
+          sample:
+            id: id
+          status: DRAFT
+        - patient:
+            data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - id: id
+              - id: id
+              patientCode: patientCode
+            id: id
+          service:
+            data:
+              price: 5.962133916683182
+              name: name
+              answers: "{}"
+            id: id
+          orderCode: orderCode
+          sample:
+            id: id
+          status: DRAFT
         dateUpdated: 2000-01-23T04:56:07.000+00:00
       properties:
         batchCode:
@@ -598,10 +709,10 @@ components:
           x-faker:
             datatype.number:
               min: 1
-              max: 2
+              max: 10
         order:
           items:
-            $ref: '#/components/schemas/OrderReference'
+            $ref: '#/components/schemas/Order'
           title: order
           type: array
         notes:
@@ -616,22 +727,73 @@ components:
           title: dateUpdated
           type: string
           x-faker: date.past
+        sampleCounter:
+          title: sampleCounter
+          type: number
       title: BatchOrder
     BatchOrderReference:
       example:
         data:
+          sampleCounter: 5.637376656633329
           notes: notes
           batchCode: batchCode
-          orderCount: 0.8008281904610115
+          orderCount: 1.4658129805029452
           status: DRAFT
           sendingInstitution:
             data:
               address: address
+              patientCounter: 6.027456183070403
               name: name
+              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              batchOrderCounter: 0.8008281904610115
             id: id
           order:
-          - id: id
-          - id: id
+          - patient:
+              data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - id: id
+                - id: id
+                patientCode: patientCode
+              id: id
+            service:
+              data:
+                price: 5.962133916683182
+                name: name
+                answers: "{}"
+              id: id
+            orderCode: orderCode
+            sample:
+              id: id
+            status: DRAFT
+          - patient:
+              data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - id: id
+                - id: id
+                patientCode: patientCode
+              id: id
+            service:
+              data:
+                price: 5.962133916683182
+                name: name
+                answers: "{}"
+              id: id
+            orderCode: orderCode
+            sample:
+              id: id
+            status: DRAFT
           dateUpdated: 2000-01-23T04:56:07.000+00:00
         id: id
       properties:
@@ -651,20 +813,36 @@ components:
       additionalProperties: true
       example:
         address: address
+        patientCounter: 6.027456183070403
         name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        batchOrderCounter: 0.8008281904610115
       properties:
+        id:
+          format: uuid
+          type: string
         name:
           type: string
           x-faker: company.name
         address:
           type: string
           x-faker: address.streetAddress
+        batchOrderCounter:
+          type: number
+        patientCounter:
+          type: number
+      required:
+      - address
+      - name
       title: Institute
     InstituteReference:
       example:
         data:
           address: address
+          patientCounter: 6.027456183070403
           name: name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          batchOrderCounter: 0.8008281904610115
         id: id
       properties:
         id:
@@ -697,52 +875,13 @@ components:
           id: id
         service:
           data:
-            price: 0.8008281904610115
+            price: 5.962133916683182
             name: name
             answers: "{}"
           id: id
         orderCode: orderCode
         sample:
-          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-          patient:
-            data:
-              firstName: firstName
-              lastName: lastName
-              sex: Male
-              middleName: middleName
-              suffix: suffix
-              birthDate: 2000-01-23
-              samples:
-              - id: id
-              - id: id
-              patientCode: patientCode
-            id: id
-          service:
-            data:
-              price: 0.8008281904610115
-              name: name
-              answers: "{}"
-            id: id
-          sampleCode: sampleCode
-          batchOrder:
-            data:
-              notes: notes
-              batchCode: batchCode
-              orderCount: 0.8008281904610115
-              status: DRAFT
-              sendingInstitution:
-                data:
-                  address: address
-                  name: name
-                id: id
-              order:
-              - id: id
-              - id: id
-              dateUpdated: 2000-01-23T04:56:07.000+00:00
-            id: id
-          sampleType: Blood
-          status: FOR RECEIVING
-          sampleBarcode: sampleBarcode
+          id: id
         status: DRAFT
       properties:
         orderCode:
@@ -751,7 +890,7 @@ components:
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####
         sample:
-          $ref: '#/components/schemas/Sample'
+          $ref: '#/components/schemas/SampleReference'
         patient:
           $ref: '#/components/schemas/PatientReference'
         status:
@@ -802,52 +941,13 @@ components:
           id: id
         service:
           data:
-            price: 0.8008281904610115
+            price: 5.962133916683182
             name: name
             answers: "{}"
           id: id
         orderCode: orderCode
         sample:
-          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-          patient:
-            data:
-              firstName: firstName
-              lastName: lastName
-              sex: Male
-              middleName: middleName
-              suffix: suffix
-              birthDate: 2000-01-23
-              samples:
-              - id: id
-              - id: id
-              patientCode: patientCode
-            id: id
-          service:
-            data:
-              price: 0.8008281904610115
-              name: name
-              answers: "{}"
-            id: id
-          sampleCode: sampleCode
-          batchOrder:
-            data:
-              notes: notes
-              batchCode: batchCode
-              orderCount: 0.8008281904610115
-              status: DRAFT
-              sendingInstitution:
-                data:
-                  address: address
-                  name: name
-                id: id
-              order:
-              - id: id
-              - id: id
-              dateUpdated: 2000-01-23T04:56:07.000+00:00
-            id: id
-          sampleType: Blood
-          status: FOR RECEIVING
-          sampleBarcode: sampleBarcode
+          id: id
         status: DRAFT
       title: NewOrder
     Patient:
@@ -953,25 +1053,73 @@ components:
           id: id
         service:
           data:
-            price: 0.8008281904610115
+            price: 5.962133916683182
             name: name
             answers: "{}"
           id: id
         sampleCode: sampleCode
         batchOrder:
           data:
+            sampleCounter: 5.637376656633329
             notes: notes
             batchCode: batchCode
-            orderCount: 0.8008281904610115
+            orderCount: 1.4658129805029452
             status: DRAFT
             sendingInstitution:
               data:
                 address: address
+                patientCounter: 6.027456183070403
                 name: name
+                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                batchOrderCounter: 0.8008281904610115
               id: id
             order:
-            - id: id
-            - id: id
+            - patient:
+                data:
+                  firstName: firstName
+                  lastName: lastName
+                  sex: Male
+                  middleName: middleName
+                  suffix: suffix
+                  birthDate: 2000-01-23
+                  samples:
+                  - id: id
+                  - id: id
+                  patientCode: patientCode
+                id: id
+              service:
+                data:
+                  price: 5.962133916683182
+                  name: name
+                  answers: "{}"
+                id: id
+              orderCode: orderCode
+              sample:
+                id: id
+              status: DRAFT
+            - patient:
+                data:
+                  firstName: firstName
+                  lastName: lastName
+                  sex: Male
+                  middleName: middleName
+                  suffix: suffix
+                  birthDate: 2000-01-23
+                  samples:
+                  - id: id
+                  - id: id
+                  patientCode: patientCode
+                id: id
+              service:
+                data:
+                  price: 5.962133916683182
+                  name: name
+                  answers: "{}"
+                id: id
+              orderCode: orderCode
+              sample:
+                id: id
+              status: DRAFT
             dateUpdated: 2000-01-23T04:56:07.000+00:00
           id: id
         sampleType: Blood
@@ -1034,7 +1182,7 @@ components:
     Service:
       additionalProperties: true
       example:
-        price: 0.8008281904610115
+        price: 5.962133916683182
         name: name
         answers: "{}"
       properties:
@@ -1052,7 +1200,7 @@ components:
     ServiceReference:
       example:
         data:
-          price: 0.8008281904610115
+          price: 5.962133916683182
           name: name
           answers: "{}"
         id: id
@@ -1134,12 +1282,12 @@ components:
       - data
       - id
       title: UserReference
-    add_new_sample_400_response:
+    MessageResponse:
       example:
         message: message
       properties:
         message:
           title: message
           type: string
-      title: add_new_sample_400_response
+      title: MessageResponse
 x-internal: true

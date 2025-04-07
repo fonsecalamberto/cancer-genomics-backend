@@ -5,7 +5,7 @@ from typing import ClassVar, Dict, List, Tuple  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
-from cancer_genomics_api.models.add_new_sample400_response import AddNewSample400Response
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.service import Service
 from cancer_genomics_api.models.service_reference import ServiceReference
 
@@ -27,7 +27,7 @@ class BaseServiceApi:
     async def delete_service_by_id(
         self,
         id: Annotated[StrictStr, Field(description="The ID of the service to delete")],
-    ) -> AddNewSample400Response:
+    ) -> MessageResponse:
         """Delete service by id"""
         ...
 

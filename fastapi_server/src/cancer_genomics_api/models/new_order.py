@@ -23,7 +23,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from cancer_genomics_api.models.patient_reference import PatientReference
-from cancer_genomics_api.models.sample import Sample
+from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.service_reference import ServiceReference
 try:
     from typing import Self
@@ -35,7 +35,7 @@ class NewOrder(BaseModel):
     NewOrder
     """ # noqa: E501
     order_code: Optional[StrictStr] = Field(default=None, alias="orderCode")
-    sample: Optional[Sample] = None
+    sample: Optional[SampleReference] = None
     patient: Optional[PatientReference] = None
     status: Optional[StrictStr] = None
     service: Optional[ServiceReference] = None
@@ -110,7 +110,7 @@ class NewOrder(BaseModel):
 
         _obj = cls.model_validate({
             "orderCode": obj.get("orderCode"),
-            "sample": Sample.from_dict(obj.get("sample")) if obj.get("sample") is not None else None,
+            "sample": SampleReference.from_dict(obj.get("sample")) if obj.get("sample") is not None else None,
             "patient": PatientReference.from_dict(obj.get("patient")) if obj.get("patient") is not None else None,
             "status": obj.get("status"),
             "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None

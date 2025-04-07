@@ -23,7 +23,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List
 from typing_extensions import Annotated
-from src.cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute import Institute
 try:
     from typing import Self
 except ImportError:

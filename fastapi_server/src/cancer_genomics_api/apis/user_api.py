@@ -26,6 +26,7 @@ from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import Any, List
 from typing_extensions import Annotated
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.user import User
 from cancer_genomics_api.models.user_reference import UserReference
 
@@ -59,7 +60,7 @@ async def add_new_user(
     "/users/{id}",
     responses={
         204: {"description": "User deleted"},
-        404: {"description": "User not found"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["User"],
     summary="Delete user",
@@ -78,7 +79,7 @@ async def delete_user(
     "/users/{id}",
     responses={
         200: {"model": User, "description": "User details retrieved"},
-        404: {"description": "User not found"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["User"],
     summary="Get a single user by ID",
@@ -115,7 +116,7 @@ async def get_users(
     "/users/{id}",
     responses={
         200: {"model": User, "description": "User details updated"},
-        404: {"description": "User not found"},
+        404: {"model": MessageResponse, "description": "Not found"},
     },
     tags=["User"],
     summary="Update user details",

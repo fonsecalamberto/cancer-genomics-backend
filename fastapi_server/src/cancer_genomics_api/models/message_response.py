@@ -27,9 +27,9 @@ try:
 except ImportError:
     from typing_extensions import Self
 
-class AddNewSample400Response(BaseModel):
+class MessageResponse(BaseModel):
     """
-    AddNewSample400Response
+    MessageResponse
     """ # noqa: E501
     message: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["message"]
@@ -52,7 +52,7 @@ class AddNewSample400Response(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
-        """Create an instance of AddNewSample400Response from a JSON string"""
+        """Create an instance of MessageResponse from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -75,7 +75,7 @@ class AddNewSample400Response(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Dict) -> Self:
-        """Create an instance of AddNewSample400Response from a dict"""
+        """Create an instance of MessageResponse from a dict"""
         if obj is None:
             return None
 

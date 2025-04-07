@@ -23,8 +23,8 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
-from src.cancer_genomics_api.models.institute_reference import InstituteReference
-from src.cancer_genomics_api.models.order_reference import OrderReference
+from cancer_genomics_api.models.institute_reference import InstituteReference
+from cancer_genomics_api.models.order import Order
 try:
     from typing import Self
 except ImportError:
@@ -38,10 +38,11 @@ class BatchOrder(BaseModel):
     status: Optional[StrictStr] = None
     sending_institution: Optional[InstituteReference] = Field(default=None, alias="sendingInstitution")
     order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
-    order: Optional[List[OrderReference]] = None
+    order: Optional[List[Order]] = None
     notes: Optional[StrictStr] = None
     date_updated: Optional[datetime] = Field(default=None, alias="dateUpdated")
-    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "order", "notes", "dateUpdated"]
+    sample_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCounter")
+    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "order", "notes", "dateUpdated", "sampleCounter"]
 
     @field_validator('status')
     def status_validate_enum(cls, value):
@@ -120,9 +121,10 @@ class BatchOrder(BaseModel):
             "status": obj.get("status"),
             "sendingInstitution": InstituteReference.from_dict(obj.get("sendingInstitution")) if obj.get("sendingInstitution") is not None else None,
             "orderCount": obj.get("orderCount"),
-            "order": [OrderReference.from_dict(_item) for _item in obj.get("order")] if obj.get("order") is not None else None,
+            "order": [Order.from_dict(_item) for _item in obj.get("order")] if obj.get("order") is not None else None,
             "notes": obj.get("notes"),
-            "dateUpdated": obj.get("dateUpdated")
+            "dateUpdated": obj.get("dateUpdated"),
+            "sampleCounter": obj.get("sampleCounter")
         })
         return _obj
 
