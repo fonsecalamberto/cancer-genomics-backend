@@ -7,7 +7,7 @@ from src.cancer_genomics_api.models.batch_order_reference import BatchOrderRefer
 from src.openapi_server.impl.odm_models import BatchOrderDocument
 from object_counters import issue_object_code
 
-class BatchOrderApiImpl(BaseBatchOrdersApi):
+class BatchOrdersApiImpl(BaseBatchOrdersApi):
     """
     Implementation of the Batch Orders API
     """
