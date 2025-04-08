@@ -14,6 +14,7 @@ class BaseUserApi:
     subclasses: ClassVar[Tuple] = ()
 
     def __init_subclass__(cls, **kwargs):
+        print("hooo")
         super().__init_subclass__(**kwargs)
         BaseUserApi.subclasses = BaseUserApi.subclasses + (cls,)
     async def add_new_user(

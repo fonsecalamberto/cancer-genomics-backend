@@ -9,7 +9,7 @@ from src.openapi_server.impl.odm_models import UserDocument
 
 class UserApiImpl(BaseUserApi):
     """
-    Implementation of the Batch Orders API
+    Implementation of the User API
     """
 
     async def add_new_user(self, user: User) -> UserReference:

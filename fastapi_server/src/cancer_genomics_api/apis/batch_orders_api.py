@@ -86,6 +86,8 @@ async def get_batch_by_id(
 async def get_batch_orders(
 ) -> List[BatchOrderReference]:
     """Gets all orders visible to user"""
+    print("wahh")
+    print(BaseBatchOrdersApi.subclasses)
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().get_batch_orders()

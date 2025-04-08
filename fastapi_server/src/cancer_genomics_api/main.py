@@ -41,10 +41,12 @@ app = FastAPI(
     on_startup=[init_db]
 )
 
-app.include_router(BatchOrdersApiRouter)
-app.include_router(InstitutesApiRouter)
-app.include_router(OrdersApiRouter)
-app.include_router(PatientsApiRouter)
-app.include_router(SamplesApiRouter)
-app.include_router(ServiceApiRouter)
-app.include_router(UserApiRouter)
+setup_auth(app)
+
+app.include_router(BatchOrdersApiRouter, dependencies=get_dependencies())
+app.include_router(InstitutesApiRouter, dependencies=get_dependencies())
+app.include_router(OrdersApiRouter, dependencies=get_dependencies())
+app.include_router(PatientsApiRouter, dependencies=get_dependencies())
+app.include_router(SamplesApiRouter, dependencies=get_dependencies())
+app.include_router(ServiceApiRouter, dependencies=get_dependencies())
+app.include_router(UserApiRouter, dependencies=get_dependencies())
