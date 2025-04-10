@@ -2,8 +2,8 @@ aiofiles==23.1.0
 aniso8601==7.0.0
 async-exit-stack==1.0.1
 async-generator==1.10
-authlib==1.2.1
-beanie==1.29
+Authlib==1.2.1
+beanie>=1.20.0
 cachetools==5.3.2
 certifi==2024.7.4
 chardet==4.0.0
