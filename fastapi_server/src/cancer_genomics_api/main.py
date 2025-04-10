@@ -26,10 +26,6 @@ from cancer_genomics_api.apis.user_api import router as UserApiRouter
 from openapi_server.db.database import init_db
 
 origins = [
-    "https://localhost:5173",
-    "https://localhost:5173/*",
-    "http://localhost:5173",
-    "http://localhost:5173/*",
     "*"
 ]
 
