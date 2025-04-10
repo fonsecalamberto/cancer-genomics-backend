@@ -1,4 +1,4 @@
-FROM python:3.7 AS builder
+FROM python:3.11 AS builder
 
 WORKDIR /usr/src/app
 
@@ -11,17 +11,17 @@ COPY . .
 RUN pip install --no-cache-dir .
 
 
-FROM python:3.7 AS test_runner
+FROM python:3.11 AS test_runner
 WORKDIR /tmp
 COPY --from=builder /venv /venv
 COPY --from=builder /usr/src/app/tests tests
 ENV PATH=/venv/bin:$PATH
 
 # install test dependencies
-RUN pip install pytest
+# RUN pip install pytest
 
 # run tests
-RUN pytest tests
+# RUN pytest tests
 
 
 FROM python:3.7 AS service

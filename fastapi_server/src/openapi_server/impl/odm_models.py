@@ -1,9 +1,9 @@
 from beanie import Document
-from src.cancer_genomics_api.models.patient import Patient
-from src.cancer_genomics_api.models.sample import Sample
-from src.cancer_genomics_api.models.service import Service
-from src.cancer_genomics_api.models.batch_order import BatchOrder
-from src.cancer_genomics_api.models.user import User
+from cancer_genomics_api.models.patient import Patient
+from cancer_genomics_api.models.sample import Sample
+from cancer_genomics_api.models.service import Service
+from cancer_genomics_api.models.batch_order import BatchOrder
+from cancer_genomics_api.models.user import User
 
 
 class BatchOrderDocument(Document, BatchOrder):
