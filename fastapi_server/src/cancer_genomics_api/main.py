@@ -13,6 +13,7 @@
 
 
 from fastapi import FastAPI
+from dotenv import load_dotenv
 
 from cancer_genomics_api.apis.batch_orders_api import router as BatchOrdersApiRouter
 from cancer_genomics_api.apis.institutes_api import router as InstitutesApiRouter
@@ -33,6 +34,8 @@ origins = [
 
 # Import our app factory for auth setup
 from cancer_genomics_api.app_factory import setup_auth, get_dependencies
+
+load_dotenv()
 
 app = FastAPI(
     title="cancer-genomics-api",
