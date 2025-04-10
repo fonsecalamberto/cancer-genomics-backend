@@ -15,6 +15,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
+import os
 
 from cancer_genomics_api.apis.batch_orders_api import router as BatchOrdersApiRouter
 from cancer_genomics_api.apis.institutes_api import router as InstitutesApiRouter
@@ -25,14 +26,19 @@ from cancer_genomics_api.apis.service_api import router as ServiceApiRouter
 from cancer_genomics_api.apis.user_api import router as UserApiRouter
 from openapi_server.db.database import init_db
 
-origins = [
-    "*"
-]
-
 # Import our app factory for auth setup
 from cancer_genomics_api.app_factory import setup_auth, get_dependencies
 
 load_dotenv()
+
+# Read origins from environment variable or use defaults
+default_origins = [
+    "https://localhost:5173",
+    "https://localhost:5173/*",
+    "http://localhost:5173",
+    "http://localhost:5173/*",
+]
+origins = os.getenv("CORS_ORIGINS", "").split(",") if os.getenv("CORS_ORIGINS") else default_origins
 
 app = FastAPI(
     title="cancer-genomics-api",
