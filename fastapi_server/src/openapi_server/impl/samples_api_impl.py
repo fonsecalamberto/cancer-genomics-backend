@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from cancer_genomics_api.apis.samples_api_base import BaseSamplesApi
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
-from object_counters import issue_object_code
+from openapi_server.utils.object_counters import issue_object_code
 from openapi_server.impl.odm_models import SampleDocument
 
 class SamplesApiImpl(BaseSamplesApi):

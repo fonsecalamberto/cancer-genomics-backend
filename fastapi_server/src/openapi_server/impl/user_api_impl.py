@@ -2,10 +2,10 @@ from datetime import datetime
 from typing import List
 
 from pydantic import BaseModel
-from src.cancer_genomics_api.apis.user_api import BaseUserApi
-from src.cancer_genomics_api.models.user import User
-from src.cancer_genomics_api.models.user_reference import UserReference
-from src.openapi_server.impl.odm_models import UserDocument
+from cancer_genomics_api.apis.user_api import BaseUserApi
+from cancer_genomics_api.models.user import User
+from cancer_genomics_api.models.user_reference import UserReference
+from openapi_server.impl.odm_models import UserDocument
 
 class UserApiImpl(BaseUserApi):
     """

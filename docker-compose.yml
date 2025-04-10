@@ -26,6 +26,20 @@ services:
       - 8081
     networks:
       - cancer-genomics-net
+  fastapi-server:
+    build:
+      context: ./fastapi_server
+      target: service
+    ports:
+      - "8080:8080"
+    command: uvicorn cancer_genomics_api.main:app --host 0.0.0.0 --port 8080
+    env_file:
+      - .env
+    depends_on:
+      - cancer-genomics-db
+      - cancer-genomics-mongo-express
+    networks:
+      - cancer-genomics-net
 
 volumes:
   cancer-genomics:

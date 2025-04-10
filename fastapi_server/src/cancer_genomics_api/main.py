@@ -22,7 +22,7 @@ from cancer_genomics_api.apis.patients_api import router as PatientsApiRouter
 from cancer_genomics_api.apis.samples_api import router as SamplesApiRouter
 from cancer_genomics_api.apis.service_api import router as ServiceApiRouter
 from cancer_genomics_api.apis.user_api import router as UserApiRouter
-from database import init_db
+from openapi_server.db.database import init_db
 
 origins = [
     "https://localhost:5173",

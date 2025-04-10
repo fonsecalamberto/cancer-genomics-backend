@@ -1,7 +1,7 @@
 from beanie import init_beanie
 from motor.motor_asyncio import AsyncIOMotorClient
-from config import ServerSettings
-from src.openapi_server.impl.odm_models import document_models
+from openapi_server.cfg.config import ServerSettings
+from openapi_server.impl.odm_models import document_models
 
 settings = ServerSettings()
 
