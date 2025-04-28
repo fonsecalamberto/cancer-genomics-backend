@@ -5,11 +5,11 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from pydantic import BaseModel
-from src.cancer_genomics_api.apis.service_api_base import BaseServiceApi
-from src.cancer_genomics_api.models.message_response import MessageResponse
-from src.cancer_genomics_api.models.service import Service
-from src.cancer_genomics_api.models.service_reference import ServiceReference
-from src.openapi_server.impl.odm_models import ServiceDocument
+from cancer_genomics_api.apis.service_api import BaseServiceApi
+from cancer_genomics_api.models.message_response import MessageResponse
+from cancer_genomics_api.models.service import Service
+from cancer_genomics_api.models.service_reference import ServiceReference
+from openapi_server.impl.odm_models import ServiceDocument
 
 class ServiceApiImpl(BaseServiceApi):
     """

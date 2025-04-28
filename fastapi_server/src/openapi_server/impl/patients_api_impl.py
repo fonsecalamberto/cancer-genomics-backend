@@ -1,7 +1,7 @@
 from typing import Dict, List
 from uuid import uuid4
 
-from cancer_genomics_api.apis.patients_api_base import BasePatientsApi
+from cancer_genomics_api.apis.patients_api import BasePatientsApi
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.auth_middleware import get_current_user_from_context, require_role

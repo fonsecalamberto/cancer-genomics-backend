@@ -1,5 +1,7 @@
 # coding: utf-8
 
+import inspect
+import sys
 from typing import Dict, List  # noqa: F401
 import importlib
 import pkgutil
@@ -33,9 +35,18 @@ from cancer_genomics_api.models.user_reference import UserReference
 
 router = APIRouter()
 
+# this starts to import all the implementation files
 ns_pkg = openapi_server.impl
 for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     importlib.import_module(name)
+    # print(name)
+    # for x in dir(sys.modules[name]):
+    #     thing = None
+    #     print("yip " + x)
+    #     if hasattr(eval(name), x):
+    #         thing = eval(name+ "." +x)
+    #     if(inspect.isclass(thing)):
+    #         print(thing.__name__ + " - " + str(thing.mro()))
 
 
 @router.post(
@@ -51,6 +62,8 @@ async def add_new_user(
     user: Annotated[User, Field(description="New user details")] = Body(None, description="New user details"),
 ) -> UserReference:
     """Add new user"""
+    print("WAHHHHHHHHHH")
+    print(BaseUserApi.mro())
     if not BaseUserApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseUserApi.subclasses[0]().add_new_user(user)
