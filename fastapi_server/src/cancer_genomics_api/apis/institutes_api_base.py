@@ -6,6 +6,7 @@ from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute_reference import InstituteReference
 
 
 class BaseInstitutesApi:
@@ -32,6 +33,6 @@ class BaseInstitutesApi:
 
     async def get_institutes(
         self,
-    ) -> List[Institute]:
+    ) -> List[InstituteReference]:
         """Retrieve a list of all registered institutes"""
         ...

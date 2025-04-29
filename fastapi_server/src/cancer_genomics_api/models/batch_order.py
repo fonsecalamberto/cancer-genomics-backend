@@ -24,7 +24,6 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from cancer_genomics_api.models.institute_reference import InstituteReference
-from cancer_genomics_api.models.order import Order
 try:
     from typing import Self
 except ImportError:
@@ -128,4 +127,7 @@ class BatchOrder(BaseModel):
         })
         return _obj
 
+from cancer_genomics_api.models.order import Order
+# TODO: Rewrite to not use raise_errors
+BatchOrder.model_rebuild(raise_errors=False)
 

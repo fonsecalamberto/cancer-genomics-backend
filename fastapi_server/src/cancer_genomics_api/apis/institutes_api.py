@@ -27,6 +27,7 @@ from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute_reference import InstituteReference
 
 
 router = APIRouter()
@@ -75,14 +76,14 @@ async def get_institute_by_id(
 @router.get(
     "/institutes",
     responses={
-        200: {"model": List[Institute], "description": "Successful operation"},
+        200: {"model": List[InstituteReference], "description": "Successful operation"},
     },
     tags=["Institutes"],
     summary="Get all institutes",
     response_model_by_alias=True,
 )
 async def get_institutes(
-) -> List[Institute]:
+) -> List[InstituteReference]:
     """Retrieve a list of all registered institutes"""
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")

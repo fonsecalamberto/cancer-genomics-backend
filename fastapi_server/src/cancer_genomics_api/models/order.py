@@ -20,10 +20,9 @@ import json
 
 
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cancer_genomics_api.models.patient_reference import PatientReference
-from cancer_genomics_api.models.sample_reference import SampleReference
+from cancer_genomics_api.models.order_status import OrderStatus
 from cancer_genomics_api.models.service_reference import ServiceReference
 try:
     from typing import Self
@@ -37,19 +36,9 @@ class Order(BaseModel):
     order_code: Optional[StrictStr] = Field(default=None, alias="orderCode")
     sample: Optional[SampleReference] = None
     patient: Optional[PatientReference] = None
-    status: Optional[StrictStr] = None
+    status: Optional[OrderStatus] = None
     service: Optional[ServiceReference] = None
     __properties: ClassVar[List[str]] = ["orderCode", "sample", "patient", "status", "service"]
-
-    @field_validator('status')
-    def status_validate_enum(cls, value):
-        """Validates the enum"""
-        if value is None:
-            return value
-
-        if value not in ('DRAFT', 'SUBMITTED', 'CONFIRMED', 'FOR_INSPECTION', 'FOR_PROCESSING', 'PROCESSING', 'FOR_APPROVAL', 'COMPLETE',):
-            raise ValueError("must be one of enum values ('DRAFT', 'SUBMITTED', 'CONFIRMED', 'FOR_INSPECTION', 'FOR_PROCESSING', 'PROCESSING', 'FOR_APPROVAL', 'COMPLETE')")
-        return value
 
     model_config = {
         "populate_by_name": True,
@@ -117,4 +106,8 @@ class Order(BaseModel):
         })
         return _obj
 
+from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.sample_reference import SampleReference
+# TODO: Rewrite to not use raise_errors
+Order.model_rebuild(raise_errors=False)
 

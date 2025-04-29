@@ -21,10 +21,9 @@ import json
 
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
-from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.sample_status import SampleStatus
 from cancer_genomics_api.models.sample_type import SampleType
 from cancer_genomics_api.models.service_reference import ServiceReference
 try:
@@ -37,7 +36,7 @@ class Sample(BaseModel):
     Sample
     """ # noqa: E501
     sample_code: Optional[StrictStr] = Field(default=None, alias="sampleCode")
-    status: Optional[StrictStr] = None
+    status: Optional[SampleStatus] = None
     sample_type: Optional[SampleType] = Field(default=None, alias="sampleType")
     patient: Optional[PatientReference] = None
     service: Optional[ServiceReference] = None
@@ -45,16 +44,6 @@ class Sample(BaseModel):
     sample_barcode: Optional[StrictStr] = Field(default=None, alias="sampleBarcode")
     sample_collection_date: Optional[datetime] = Field(default=None, alias="sampleCollectionDate")
     __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "patient", "service", "batchOrder", "sampleBarcode", "sampleCollectionDate"]
-
-    @field_validator('status')
-    def status_validate_enum(cls, value):
-        """Validates the enum"""
-        if value is None:
-            return value
-
-        if value not in ('FOR RECEIVING', 'RECEIVED', 'PASSED INSPECTION', 'FAILED INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'PROCESSED',):
-            raise ValueError("must be one of enum values ('FOR RECEIVING', 'RECEIVED', 'PASSED INSPECTION', 'FAILED INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'PROCESSED')")
-        return value
 
     model_config = {
         "populate_by_name": True,
@@ -125,4 +114,8 @@ class Sample(BaseModel):
         })
         return _obj
 
+from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.patient_reference import PatientReference
+# TODO: Rewrite to not use raise_errors
+Sample.model_rebuild(raise_errors=False)
 

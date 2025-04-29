@@ -21,9 +21,10 @@ import json
 
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cancer_genomics_api.models.sample_reference import SampleReference
+from cancer_genomics_api.models.sex import Sex
 try:
     from typing import Self
 except ImportError:
@@ -39,19 +40,9 @@ class NewPatient(BaseModel):
     middle_name: Optional[StrictStr] = Field(default=None, alias="middleName")
     suffix: Optional[StrictStr] = None
     birth_date: Optional[date] = Field(default=None, alias="birthDate")
-    sex: Optional[StrictStr] = None
+    sex: Optional[Sex] = None
     samples: Optional[List[SampleReference]] = None
     __properties: ClassVar[List[str]] = ["patientCode", "firstName", "lastName", "middleName", "suffix", "birthDate", "sex", "samples"]
-
-    @field_validator('sex')
-    def sex_validate_enum(cls, value):
-        """Validates the enum"""
-        if value is None:
-            return value
-
-        if value not in ('Male', 'Female', 'Other',):
-            raise ValueError("must be one of enum values ('Male', 'Female', 'Other')")
-        return value
 
     model_config = {
         "populate_by_name": True,

@@ -23,7 +23,6 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List
 from typing_extensions import Annotated
-from cancer_genomics_api.models.patient import Patient
 try:
     from typing import Self
 except ImportError:
@@ -101,4 +100,7 @@ class PatientReference(BaseModel):
         })
         return _obj
 
+from cancer_genomics_api.models.patient import Patient
+# TODO: Rewrite to not use raise_errors
+PatientReference.model_rebuild(raise_errors=False)
 
