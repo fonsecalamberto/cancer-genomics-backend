@@ -1,14 +1,9 @@
-from typing import Dict, List
-from uuid import uuid4
-
+from typing import List
 from cancer_genomics_api.apis.patients_api import BasePatientsApi
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
-from cancer_genomics_api.auth_middleware import get_current_user_from_context, require_role
-from fastapi import HTTPException, status
+from openapi_server.impl.odm_models import PatientDocument
 
-# Simple in-memory database for demonstration
-patient_db: Dict[str, Patient] = {}
 
 class PatientsApiImpl(BasePatientsApi):
     """
@@ -20,30 +15,51 @@ class PatientsApiImpl(BasePatientsApi):
     async def add_new_patient(self, patient: Patient) -> PatientReference:
         """
         Add a new patient to the system
-        
+
         Args:
-            patient: Patient information to add
-            
+            patient (Patient): Patient information to add
+
         Returns:
-            A reference to the created patient
+           PatientReference: A reference to the patient object
         """
-        # Current user is already authenticated and role-checked by the decorator
-        current_user = get_current_user_from_context()
-        
-        # Generate a unique ID for the patient
-        patient_id = str(uuid4())
-        
-        # Store the patient in our "database"
-        patient_db[patient_id] = patient
-        
-        # Add audit information
-        print(f"Patient added by user: {current_user['id']}")
-        
-        # Return a reference to the created patient
-        return PatientReference(id=patient_id)
+
+        #TODO: change this to the actual insti code and patient count
+        insti_code = "INSTI"
+        patient_count = 13
+
+        new_patient = PatientDocument(**dict(
+            patient.__dict__,
+            patientCode=f'{insti_code}-{patient_count:8X}'
+        ))
+
+        result = await new_patient.save()
+        order_ref = PatientReference(id=str(result.id), data=result.model_dump())
+
+        return order_ref
+    
+    async def get_all_patients(self) -> List[PatientReference]:
+        """
+        Retrieves all patient data from the system
+
+        Args:
+            query (str): The query used when searching the database
+
+        Returns:
+            List[Patient]: A list of references to all patients
+        """    
+        result = await PatientDocument.aggregate([
+            {
+                "$project": {
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
+                }
+            }
+        ], projection_model=PatientReference).to_list()
+
+        return result
     
     # This is just an example, roles needed for this operation must be updated
-    @require_role(['admin', 'doctor', 'nurse', 'viewer'], "Only admins, doctors, nurses and viewers can view patient information")
+    # @require_role(['admin', 'doctor', 'nurse', 'viewer'], "Only admins, doctors, nurses and viewers can view patient information")
     async def get_patient_by_id(self, id: str) -> Patient:
         """
         Get a patient by their ID
@@ -55,20 +71,11 @@ class PatientsApiImpl(BasePatientsApi):
             The patient information
         """
         # Current user is already authenticated and role-checked by the decorator
-        current_user = get_current_user_from_context()
+        # current_user = get_current_user_from_context()
         
-        # Log access for audit purposes
-        print(f"Patient {id} accessed by user: {current_user['id']}")
+        # # Log access for audit purposes
+        # print(f"Patient {id} accessed by user: {current_user['id']}")
         
-        # Return the patient from our "database"
-        if id in patient_db:
-            return patient_db[id]
-        
-        # If patient doesn't exist, create a dummy one for demonstration
-        # In a real implementation, this would raise a 404 Not Found error
-        return Patient(
-            patient_code=f"HOSP-{id[:8]}",
-            first_name="John",
-            last_name="Doe",
-            sex="Male"
-        ) 
+        patient = await PatientDocument.get(id)
+
+        return patient
