@@ -1,0 +1,68 @@
+from typing import List
+from cancer_genomics_api.apis.institutes_api import BaseInstitutesApi
+from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute_reference import InstituteReference
+from openapi_server.impl.odm_models import InstituteDocument
+
+
+class InstitutesApiImpl(BaseInstitutesApi):
+    """
+    Implementation of the Institutes API
+    """
+    
+    async def create_institute(self, institute: Institute) -> InstituteReference:
+        """
+        Register a new institute in the system
+        
+        Args:
+            institute: Institute information to register
+            
+        Returns:
+            InstituteReference: A reference to the created institute
+        """
+
+        new_insti = InstituteDocument(**dict(
+            institute.__dict__,
+            batchOrderCounter=0, 
+            patientCounter=0
+        ))
+        result = await new_insti.save()
+        insti_ref = InstituteReference(id=str(result.id), data=result.model_dump())
+
+        return insti_ref
+    
+    async def get_institute_by_id(self, id: str) -> Institute:
+        """
+        Get a institute by its ID
+        
+        Args:
+            id: The ID of the institute to retrieve
+            
+        Returns:
+            The institute information
+        """
+        result = await InstituteDocument.get(id)
+        
+        return result
+    
+    async def get_institutes(self, query: str) -> List[InstituteReference]:
+        """
+        Get a list of all institutes
+
+        Args:
+            query (str): The query used when searching the database
+
+        Returns:
+            List[InstituteReference]: List of institute references
+        """
+        # Return references to all institutes
+        result = await InstituteDocument.aggregate([
+            {
+                "$project": {
+                    "id": { "$toString": "$_id" },
+                    "data": "$$ROOT"
+                }
+            }
+        ], projection_model=InstituteReference).to_list()
+
+        return result

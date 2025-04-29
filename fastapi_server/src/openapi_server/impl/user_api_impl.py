@@ -23,11 +23,11 @@ class UserApiImpl(BaseUserApi):
             UserReference: A reference to the user object
         """
 
-        new_user = UserDocument(
-            **user.__dict__,
+        new_user = UserDocument(**dict(
+            user.__dict__,
             emailVerified=False,
             createDate=datetime.now()
-        )
+        ))
         result = await new_user.save()
         user_ref = UserReference(id=str(result.id), data=result.model_dump())
 

@@ -23,14 +23,14 @@ class SamplesApiImpl(BaseSamplesApi):
         Returns:
             A reference to the created sample
         """
-        batch_code_sample = sample.batch_order.data.batch_code
+        batch_code = sample.batch_order.data.batch_code
+        sample_count = sample.batch_order.data.sample_counter
 
-        # TODO: address sample code counter
-        new_sample = SampleDocument(
-            **sample.__dict__,
-            sampleCode=batch_code_sample + "0000", 
+        new_sample = SampleDocument(**dict(
+            sample.__dict__,
+            sampleCode=f'{batch_code}-{sample_count:3X}', 
             status='FOR RECEIVING'
-        )
+        ))
         result = await new_sample.save()
         sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
 
@@ -50,12 +50,15 @@ class SamplesApiImpl(BaseSamplesApi):
         
         return result
     
-    async def get_samples(self) -> List[SampleReference]:
+    async def get_samples(self, query: str) -> List[SampleReference]:
         """
         Get a list of all samples
-        
+
+        Args:
+            query (str): The query used when searching the database
+
         Returns:
-            List of sample references
+            List[SampleReference]: List of sample references
         """
         # Return references to all samples
         result = await SampleDocument.aggregate([

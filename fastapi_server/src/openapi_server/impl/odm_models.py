@@ -1,4 +1,6 @@
 from beanie import Document
+from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.order import Order
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.service import Service
@@ -12,6 +14,17 @@ class BatchOrderDocument(Document, BatchOrder):
     class Settings:
         name = "batch_orders"
 
+class InstituteDocument(Document, Institute):
+    pass
+
+    class Settings:
+        name = "institutes"
+
+class OrderDocument(Document, Order):
+    pass
+
+    class Settings:
+        name = "orders"
 
 class PatientDocument(Document, Patient):
     pass
@@ -43,6 +56,8 @@ class UserDocument(Document, User):
 
 document_models = [
     BatchOrderDocument,
+    InstituteDocument,
+    OrderDocument,
     PatientDocument,
     SampleDocument,
     ServiceDocument,

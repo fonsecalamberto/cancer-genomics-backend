@@ -24,19 +24,20 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         """
 
         # TODO:
-        # - REPLACE 'PGC' WITH INSTI CODE OR SMTH
+        # - FIX BATCH CODE
         # - MAKE STATUS ENUM
-        new_batch = BatchOrderDocument(
-            **batch_order,
-            batchCode="PGC-" + issue_object_code('batch'),
+        new_batch = BatchOrderDocument(**dict(
+            batch_order.__dict__,
+            batchCode="PGC-00000",
             status="DRAFT",
             orderCount=0,
             dateUpdated=datetime.now()
-        )
+        ))
 
         result = await new_batch.save()
+        batch_ref = BatchOrderReference(id=str(result.id), data=result.model_dump())
 
-        return result
+        return batch_ref
     
     async def get_batch_by_id(self, id: str) -> BatchOrder:
         """
