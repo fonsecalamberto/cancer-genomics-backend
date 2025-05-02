@@ -45,7 +45,7 @@ class InstitutesApiImpl(BaseInstitutesApi):
         
         return result
     
-    async def get_institutes(self, query: str) -> List[InstituteReference]:
+    async def get_institutes(self) -> List[InstituteReference]:
         """
         Get a list of all institutes
 

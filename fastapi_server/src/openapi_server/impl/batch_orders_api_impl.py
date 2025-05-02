@@ -4,7 +4,8 @@ from uuid import uuid4
 from cancer_genomics_api.apis.batch_orders_api import BaseBatchOrdersApi
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
-from openapi_server.impl.odm_models import BatchOrderDocument
+from cancer_genomics_api.models.patient_reference import PatientReference
+from openapi_server.impl.odm_models import BatchOrderDocument, SampleDocument
 from openapi_server.utils.object_counters import issue_object_code
 
 class BatchOrdersApiImpl(BaseBatchOrdersApi):
@@ -64,3 +65,9 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         ], projection_model=BatchOrderReference).to_list()
 
         return result
+    
+    async def get_patients_by_batch(self, id: str) -> List[PatientReference]:
+        batch = await BatchOrderDocument.get(id)
+        patients = list({order.patient for order in batch.order})
+
+        return patients
