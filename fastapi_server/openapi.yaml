@@ -557,7 +557,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Institute'
+                $ref: '#/components/schemas/InstituteReference'
           description: Institute created successfully
       summary: Create a new institute
       tags:
@@ -633,7 +633,6 @@ components:
             address: address
             patientCounter: 1.4658129805029452
             name: name
-            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             batchOrderCounter: 6.027456183070403
           id: "123456789012345678901234"
         order:
@@ -719,7 +718,6 @@ components:
               address: address
               patientCounter: 1.4658129805029452
               name: name
-              id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               batchOrderCounter: 6.027456183070403
             id: "123456789012345678901234"
           order:
@@ -765,12 +763,8 @@ components:
         address: address
         patientCounter: 1.4658129805029452
         name: name
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         batchOrderCounter: 6.027456183070403
       properties:
-        id:
-          format: uuid
-          type: string
         name:
           type: string
           x-faker: company.name
@@ -791,7 +785,6 @@ components:
           address: address
           patientCounter: 1.4658129805029452
           name: name
-          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           batchOrderCounter: 6.027456183070403
         id: "123456789012345678901234"
       properties:
@@ -886,7 +879,6 @@ components:
                         address: address
                         patientCounter: 1.4658129805029452
                         name: name
-                        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                         batchOrderCounter: 6.027456183070403
                       id: "123456789012345678901234"
                     order:
@@ -938,7 +930,6 @@ components:
                         address: address
                         patientCounter: 1.4658129805029452
                         name: name
-                        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                         batchOrderCounter: 6.027456183070403
                       id: "123456789012345678901234"
                     order:
@@ -1000,7 +991,6 @@ components:
                     address: address
                     patientCounter: 1.4658129805029452
                     name: name
-                    id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                     batchOrderCounter: 6.027456183070403
                   id: "123456789012345678901234"
                 order:
@@ -1063,7 +1053,6 @@ components:
                     address: address
                     patientCounter: 1.4658129805029452
                     name: name
-                    id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                     batchOrderCounter: 6.027456183070403
                   id: "123456789012345678901234"
                 order:
@@ -1115,7 +1104,6 @@ components:
                     address: address
                     patientCounter: 1.4658129805029452
                     name: name
-                    id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                     batchOrderCounter: 6.027456183070403
                   id: "123456789012345678901234"
                 order:
@@ -1212,7 +1200,6 @@ components:
                       address: address
                       patientCounter: 1.4658129805029452
                       name: name
-                      id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                       batchOrderCounter: 6.027456183070403
                     id: "123456789012345678901234"
                   order:
@@ -1264,7 +1251,6 @@ components:
                       address: address
                       patientCounter: 1.4658129805029452
                       name: name
-                      id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                       batchOrderCounter: 6.027456183070403
                     id: "123456789012345678901234"
                   order:
@@ -1340,7 +1326,6 @@ components:
                 address: address
                 patientCounter: 1.4658129805029452
                 name: name
-                id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 batchOrderCounter: 6.027456183070403
               id: "123456789012345678901234"
             order:
@@ -1419,7 +1404,6 @@ components:
                   address: address
                   patientCounter: 1.4658129805029452
                   name: name
-                  id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                   batchOrderCounter: 6.027456183070403
                 id: "123456789012345678901234"
               order:

@@ -18,7 +18,7 @@ class BaseInstitutesApi:
     async def create_institute(
         self,
         institute: Institute,
-    ) -> Institute:
+    ) -> InstituteReference:
         """Add a new institute to the system"""
         ...
 

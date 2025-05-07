@@ -40,7 +40,7 @@ for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
 @router.post(
     "/institutes",
     responses={
-        201: {"model": Institute, "description": "Institute created successfully"},
+        201: {"model": InstituteReference, "description": "Institute created successfully"},
     },
     tags=["Institutes"],
     summary="Create a new institute",
@@ -48,7 +48,7 @@ for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
 )
 async def create_institute(
     institute: Institute = Body(None, description=""),
-) -> Institute:
+) -> InstituteReference:
     """Add a new institute to the system"""
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")

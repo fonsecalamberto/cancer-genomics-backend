@@ -22,10 +22,11 @@ class InstitutesApiImpl(BaseInstitutesApi):
         """
 
         new_insti = InstituteDocument(**dict(
-            institute.__dict__,
+            **institute.__dict__,
             batchOrderCounter=0, 
             patientCounter=0
         ))
+
         result = await new_insti.save()
         insti_ref = InstituteReference(id=str(result.id), data=result.model_dump())
 
