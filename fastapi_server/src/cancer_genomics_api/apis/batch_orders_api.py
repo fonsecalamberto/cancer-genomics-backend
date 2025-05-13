@@ -29,6 +29,7 @@ from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 
 
 router = APIRouter()
@@ -107,3 +108,39 @@ async def get_patients_by_batch(
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().get_patients_by_batch(id)
+
+
+@router.put(
+    "/batchOrders",
+    responses={
+        200: {"model": BatchOrderReference, "description": "OK"},
+    },
+    tags=["Batch Orders"],
+    summary="Replace a specific batch order",
+    response_model_by_alias=True,
+)
+async def replace_batch_order(
+    batch_order: Annotated[BatchOrder, Field(description="Full batch order object to replace the existing one")] = Body(None, description="Full batch order object to replace the existing one"),
+) -> BatchOrderReference:
+    """Replace the entire batch order with a new object"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().replace_batch_order(batch_order)
+
+
+@router.patch(
+    "/batchOrders",
+    responses={
+        200: {"model": BatchOrderReference, "description": "OK"},
+    },
+    tags=["Batch Orders"],
+    summary="Update the status of a specific batch order",
+    response_model_by_alias=True,
+)
+async def update_batch_order_status(
+    update_batch_order_status_request: Annotated[UpdateBatchOrderStatusRequest, Field(description="Updated status")] = Body(None, description="Updated status"),
+) -> BatchOrderReference:
+    """Update the status of a specific batch order"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().update_batch_order_status(update_batch_order_status_request)

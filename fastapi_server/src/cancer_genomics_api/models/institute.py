@@ -20,15 +20,14 @@ import json
 
 
 
-from pydantic import ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
-from cancer_genomics_api.models.object import object
 try:
     from typing import Self
 except ImportError:
     from typing_extensions import Self
 
-class Institute(object):
+class Institute(BaseModel):
     """
     Institute
     """ # noqa: E501
@@ -36,7 +35,6 @@ class Institute(object):
     address: StrictStr
     batch_order_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="batchOrderCounter")
     patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
-    additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["name", "address", "batchOrderCounter", "patientCounter"]
 
     model_config = {
@@ -69,20 +67,13 @@ class Institute(object):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
-        * Fields in `self.additional_properties` are added to the output dict.
         """
         _dict = self.model_dump(
             by_alias=True,
             exclude={
-                "additional_properties",
             },
             exclude_none=True,
         )
-        # puts key-value pairs in additional_properties in the top level
-        if self.additional_properties is not None:
-            for _key, _value in self.additional_properties.items():
-                _dict[_key] = _value
-
         return _dict
 
     @classmethod
@@ -100,11 +91,6 @@ class Institute(object):
             "batchOrderCounter": obj.get("batchOrderCounter"),
             "patientCounter": obj.get("patientCounter")
         })
-        # store additional fields in additional_properties
-        for _key in obj.keys():
-            if _key not in cls.__properties:
-                _obj.additional_properties[_key] = obj.get(_key)
-
         return _obj
 
 

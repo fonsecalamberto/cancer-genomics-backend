@@ -69,6 +69,26 @@ paths:
       summary: Get all batch orders
       tags:
       - Batch Orders
+    patch:
+      description: Update the status of a specific batch order
+      operationId: update-batch-order-status
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/update_batch_order_status_request'
+        description: Updated status
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOrderReference'
+          description: OK
+      summary: Update the status of a specific batch order
+      tags:
+      - Batch Orders
     post:
       description: Add new batch order
       operationId: add-new-batch
@@ -89,6 +109,26 @@ paths:
       summary: Add a new batch order
       tags:
       - Batch Orders
+    put:
+      description: Replace the entire batch order with a new object
+      operationId: replace-batch-order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchOrder'
+        description: Full batch order object to replace the existing one
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOrderReference'
+          description: OK
+      summary: Replace a specific batch order
+      tags:
+      - Batch Orders
   /orders/{id}:
     get:
       description: Get order by id
@@ -100,6 +140,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -123,6 +164,7 @@ paths:
         name: query
         required: false
         schema:
+          title: status
           type: string
         style: form
       responses:
@@ -168,6 +210,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -227,6 +270,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -297,6 +341,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -321,6 +366,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -346,6 +392,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       requestBody:
@@ -442,6 +489,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -573,6 +621,7 @@ paths:
         name: id
         required: true
         schema:
+          title: status
           type: string
         style: simple
       responses:
@@ -758,7 +807,6 @@ components:
       - id
       title: BatchOrderReference
     Institute:
-      additionalProperties: true
       example:
         address: address
         patientCounter: 1.4658129805029452
@@ -766,14 +814,18 @@ components:
         batchOrderCounter: 6.027456183070403
       properties:
         name:
+          title: name
           type: string
           x-faker: company.name
         address:
+          title: address
           type: string
           x-faker: address.streetAddress
         batchOrderCounter:
+          title: batchOrderCounter
           type: number
         patientCounter:
+          title: patientCounter
           type: number
       required:
       - address
@@ -801,6 +853,14 @@ components:
       - data
       - id
       title: InstituteReference
+    MessageResponse:
+      example:
+        message: message
+      properties:
+        message:
+          title: message
+          type: string
+      title: MessageResponse
     Order:
       description: ""
       example:
@@ -1453,21 +1513,23 @@ components:
       title: SampleType
       type: string
     Service:
-      additionalProperties: true
       example:
         price: 0.8008281904610115
         name: name
         answers: "{}"
       properties:
         name:
+          title: name
           type: string
         price:
+          title: price
           type: number
           x-faker:
             datatype.number:
               min: 1
               max: 200
         answers:
+          title: answers
           type: object
       title: Service
     ServiceReference:
@@ -1587,12 +1649,10 @@ components:
       - COMPLETE
       title: OrderStatus
       type: string
-    MessageResponse:
-      example:
-        message: message
+    update_batch_order_status_request:
       properties:
-        message:
-          title: message
+        status:
+          title: status
           type: string
-      title: MessageResponse
+      title: update_batch_order_status_request
 x-internal: true

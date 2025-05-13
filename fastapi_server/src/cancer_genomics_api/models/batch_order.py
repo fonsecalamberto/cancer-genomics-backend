@@ -57,8 +57,6 @@ class BatchOrder(BaseModel):
         "populate_by_name": True,
         "validate_assignment": True,
         "protected_namespaces": (),
-        "validate_by_alias": True,
-        "serialize_by_alias": True
     }
 
 
