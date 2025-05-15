@@ -26,7 +26,7 @@ class OrdersApiImpl(BaseOrdersApi):
 
         new_order = OrderDocument(**dict(
             new_order.__dict__,
-            orderCode=order_code,
+            orderCode=order_code[:-5] + 'O' + order_code[-4:],
             status="DRAFT"
         ))
 

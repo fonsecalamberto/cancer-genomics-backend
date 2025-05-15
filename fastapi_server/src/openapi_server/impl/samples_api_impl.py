@@ -6,7 +6,7 @@ from cancer_genomics_api.apis.samples_api import BaseSamplesApi
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
 from openapi_server.utils.object_counters import issue_object_code
-from openapi_server.impl.odm_models import SampleDocument
+from openapi_server.impl.odm_models import BatchOrderDocument, SampleDocument
 
 class SamplesApiImpl(BaseSamplesApi):
     """
@@ -28,11 +28,14 @@ class SamplesApiImpl(BaseSamplesApi):
 
         new_sample = SampleDocument(**dict(
             sample.__dict__,
-            sampleCode=f'{batch_code}-{sample_count:3X}', 
+            sampleCode=f'{batch_code}-S-{sample_count:03X}', 
             status='FOR RECEIVING'
         ))
         result = await new_sample.save()
         sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
+
+        # increment counter in batch
+        await BatchOrderDocument.find_one(BatchOrderDocument.id == sample.batch_order.id).inc({BatchOrderDocument.sample_counter: 1})
 
         return sample_ref
     

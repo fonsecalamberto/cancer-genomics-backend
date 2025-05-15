@@ -5,8 +5,7 @@ from cancer_genomics_api.apis.batch_orders_api import BaseBatchOrdersApi
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.patient_reference import PatientReference
-from openapi_server.impl.odm_models import BatchOrderDocument, SampleDocument
-from openapi_server.utils.object_counters import issue_object_code
+from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, SampleDocument
 
 class BatchOrdersApiImpl(BaseBatchOrdersApi):
     """
@@ -23,13 +22,16 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         Returns:
             BatchOrderReference: A reference to the created batch order
         """
+        
+        # Get counter from insti
+        batch_number = batch_order.sending_institution.data.batch_order_counter
 
         # TODO:
         # - FIX BATCH CODE
         # - MAKE STATUS ENUM
         new_batch = BatchOrderDocument(**dict(
             batch_order.__dict__,
-            batchCode="PGC-00000",
+            batchCode=f'PGC-{batch_number:05X}',
             status="DRAFT",
             orderCount=0,
             dateUpdated=datetime.now()
@@ -37,6 +39,9 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
         result = await new_batch.save()
         batch_ref = BatchOrderReference(id=str(result.id), data=result.model_dump())
+
+        # increment counter in insti
+        await InstituteDocument.find_one(InstituteDocument.id == batch_order.sending_institution.id).inc({InstituteDocument.batch_order_counter: 1})
 
         return batch_ref
     

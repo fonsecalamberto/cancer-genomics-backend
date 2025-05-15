@@ -1,8 +1,10 @@
 from typing import List
+
+from fastapi import HTTPException, status
 from cancer_genomics_api.apis.patients_api import BasePatientsApi
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
-from openapi_server.impl.odm_models import PatientDocument
+from openapi_server.impl.odm_models import BatchOrderDocument, PatientDocument
 
 
 class PatientsApiImpl(BasePatientsApi):
@@ -23,19 +25,33 @@ class PatientsApiImpl(BasePatientsApi):
            PatientReference: A reference to the patient object
         """
 
-        #TODO: change this to the actual insti code and patient count
-        insti_code = "INSTI"
-        patient_count = 13
+        # get insti
+        if patient.batch_order is None or patient.batch_order is []:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Batch Order is None"
+            )
+        else:
+            # batch order is a list for now, so just get the first item
+            insti = patient.batch_order[0].data.sending_institution
 
-        new_patient = PatientDocument(**dict(
-            patient.__dict__,
-            patientCode=f'{insti_code}-{patient_count:8X}'
-        ))
+            # TODO: change this to the actual insti code and patient count
+            insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
+            # Get patient count from batch
+            patient_count = patient.batch_order[0].data.patient_counter
 
-        result = await new_patient.save()
-        order_ref = PatientReference(id=str(result.id), data=result.model_dump())
+            new_patient = PatientDocument(**dict(
+                patient.__dict__,
+                patientCode=f'{insti_code}-P-{patient_count:05X}'
+            ))
 
-        return order_ref
+            result = await new_patient.save()
+            order_ref = PatientReference(id=str(result.id), data=result.model_dump())
+
+            # increment counter in batch
+            await BatchOrderDocument.find_one(BatchOrderDocument.id == patient.batch_order.id).inc({BatchOrderDocument.patient_counter: 1})
+
+            return order_ref
     
     async def get_all_patients(self) -> List[PatientReference]:
         """
