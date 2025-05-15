@@ -41,7 +41,8 @@ class Patient(BaseModel):
     birth_date: Optional[date] = Field(default=None, alias="birthDate")
     sex: Optional[Sex] = None
     samples: Optional[List[SampleReference]] = None
-    __properties: ClassVar[List[str]] = ["patientCode", "firstName", "lastName", "middleName", "suffix", "birthDate", "sex", "samples"]
+    batch_order: Optional[List[BatchOrderReference]] = Field(default=None, alias="batchOrder")
+    __properties: ClassVar[List[str]] = ["patientCode", "firstName", "lastName", "middleName", "suffix", "birthDate", "sex", "samples", "batchOrder"]
 
     model_config = {
         "populate_by_name": True,
@@ -87,6 +88,13 @@ class Patient(BaseModel):
                 if _item:
                     _items.append(_item.to_dict())
             _dict['samples'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in batch_order (list)
+        _items = []
+        if self.batch_order:
+            for _item in self.batch_order:
+                if _item:
+                    _items.append(_item.to_dict())
+            _dict['batchOrder'] = _items
         return _dict
 
     @classmethod
@@ -106,10 +114,12 @@ class Patient(BaseModel):
             "suffix": obj.get("suffix"),
             "birthDate": obj.get("birthDate"),
             "sex": obj.get("sex"),
-            "samples": [SampleReference.from_dict(_item) for _item in obj.get("samples")] if obj.get("samples") is not None else None
+            "samples": [SampleReference.from_dict(_item) for _item in obj.get("samples")] if obj.get("samples") is not None else None,
+            "batchOrder": [BatchOrderReference.from_dict(_item) for _item in obj.get("batchOrder")] if obj.get("batchOrder") is not None else None
         })
         return _obj
 
+from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.sample_reference import SampleReference
 # TODO: Rewrite to not use raise_errors
 Patient.model_rebuild(raise_errors=False)
