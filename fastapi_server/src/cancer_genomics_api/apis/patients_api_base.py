@@ -5,6 +5,7 @@ from typing import ClassVar, Dict, List, Tuple  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 

@@ -129,7 +129,7 @@ async def replace_batch_order(
 
 
 @router.patch(
-    "/batchOrders",
+    "/batchOrders/{id}",
     responses={
         200: {"model": BatchOrderReference, "description": "OK"},
     },
@@ -138,9 +138,10 @@ async def replace_batch_order(
     response_model_by_alias=True,
 )
 async def update_batch_order_status(
+    id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
     update_batch_order_status_request: Annotated[UpdateBatchOrderStatusRequest, Field(description="Updated status")] = Body(None, description="Updated status"),
 ) -> BatchOrderReference:
     """Update the status of a specific batch order"""
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
-    return await BaseBatchOrdersApi.subclasses[0]().update_batch_order_status(update_batch_order_status_request)
+    return await BaseBatchOrdersApi.subclasses[0]().update_batch_order_status(id, update_batch_order_status_request)

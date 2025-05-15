@@ -53,25 +53,18 @@ paths:
       summary: Get batch order by id
       tags:
       - Batch Orders
-  /batchOrders:
-    get:
-      description: Gets all orders visible to user
-      operationId: get-batch-orders
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: '#/components/schemas/BatchOrderReference'
-                type: array
-          description: OK
-      summary: Get all batch orders
-      tags:
-      - Batch Orders
     patch:
       description: Update the status of a specific batch order
       operationId: update-batch-order-status
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
       requestBody:
         content:
           application/json:
@@ -87,6 +80,22 @@ paths:
                 $ref: '#/components/schemas/BatchOrderReference'
           description: OK
       summary: Update the status of a specific batch order
+      tags:
+      - Batch Orders
+  /batchOrders:
+    get:
+      description: Gets all orders visible to user
+      operationId: get-batch-orders
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BatchOrderReference'
+                type: array
+          description: OK
+      summary: Get all batch orders
       tags:
       - Batch Orders
     post:
@@ -256,6 +265,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/PatientReference'
           description: Created
+        "422":
+          $ref: '#/components/responses/422'
       summary: Add a new patient
       tags:
       - Patients
@@ -650,6 +661,12 @@ components:
           schema:
             $ref: '#/components/schemas/MessageResponse'
       description: Not found
+    "422":
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageResponse'
+      description: Unprocessable content
     "500":
       content:
         application/json:
