@@ -20,7 +20,6 @@ import json
 
 
 
-from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from cancer_genomics_api.models.institute_reference import InstituteReference
@@ -39,9 +38,10 @@ class BatchOrder(BaseModel):
     order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
     order: Optional[List[Order]] = None
     notes: Optional[StrictStr] = None
-    date_updated: Optional[datetime] = Field(default=None, alias="dateUpdated")
+    date_updated: Optional[StrictStr] = Field(default=None, alias="dateUpdated")
     sample_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCounter")
-    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "order", "notes", "dateUpdated", "sampleCounter"]
+    patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
+    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "order", "notes", "dateUpdated", "sampleCounter", "patientCounter"]
 
     @field_validator('status')
     def status_validate_enum(cls, value):
@@ -123,7 +123,8 @@ class BatchOrder(BaseModel):
             "order": [Order.from_dict(_item) for _item in obj.get("order")] if obj.get("order") is not None else None,
             "notes": obj.get("notes"),
             "dateUpdated": obj.get("dateUpdated"),
-            "sampleCounter": obj.get("sampleCounter")
+            "sampleCounter": obj.get("sampleCounter"),
+            "patientCounter": obj.get("patientCounter")
         })
         return _obj
 

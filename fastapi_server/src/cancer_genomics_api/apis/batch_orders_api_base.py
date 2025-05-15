@@ -58,6 +58,7 @@ class BaseBatchOrdersApi:
 
     async def update_batch_order_status(
         self,
+        id: Annotated[StrictStr, Field(description="Batch Order ID")],
         update_batch_order_status_request: Annotated[UpdateBatchOrderStatusRequest, Field(description="Updated status")],
     ) -> BatchOrderReference:
         """Update the status of a specific batch order"""

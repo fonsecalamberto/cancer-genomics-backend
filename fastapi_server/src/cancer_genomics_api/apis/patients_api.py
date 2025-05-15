@@ -26,6 +26,7 @@ from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 
@@ -41,6 +42,7 @@ for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     "/patients",
     responses={
         201: {"model": PatientReference, "description": "Created"},
+        422: {"model": MessageResponse, "description": "Unprocessable content"},
     },
     tags=["Patients"],
     summary="Add a new patient",

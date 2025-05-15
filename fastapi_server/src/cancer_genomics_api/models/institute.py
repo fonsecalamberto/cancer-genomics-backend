@@ -34,8 +34,7 @@ class Institute(BaseModel):
     name: StrictStr
     address: StrictStr
     batch_order_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="batchOrderCounter")
-    patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
-    __properties: ClassVar[List[str]] = ["name", "address", "batchOrderCounter", "patientCounter"]
+    __properties: ClassVar[List[str]] = ["name", "address", "batchOrderCounter"]
 
     model_config = {
         "populate_by_name": True,
@@ -88,8 +87,7 @@ class Institute(BaseModel):
         _obj = cls.model_validate({
             "name": obj.get("name"),
             "address": obj.get("address"),
-            "batchOrderCounter": obj.get("batchOrderCounter"),
-            "patientCounter": obj.get("patientCounter")
+            "batchOrderCounter": obj.get("batchOrderCounter")
         })
         return _obj
 
