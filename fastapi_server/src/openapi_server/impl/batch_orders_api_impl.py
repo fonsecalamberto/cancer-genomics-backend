@@ -1,10 +1,14 @@
 from datetime import datetime
 from typing import List
+from typing_extensions import Annotated
 from uuid import uuid4
+
+from pydantic import Field, StrictStr
 from cancer_genomics_api.apis.batch_orders_api import BaseBatchOrdersApi
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, SampleDocument
 
 class BatchOrdersApiImpl(BaseBatchOrdersApi):
@@ -76,3 +80,8 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         patients = list({order.patient for order in batch.order})
 
         return patients
+    
+    async def update_batch_order_status(self, id: str, update_batch_order_status_request: UpdateBatchOrderStatusRequest) -> BatchOrderReference:
+        batch = await BatchOrderDocument.find_one(BatchOrderDocument.id == id).set({BatchOrderDocument.status: update_batch_order_status_request.status})
+        
+        return batch
