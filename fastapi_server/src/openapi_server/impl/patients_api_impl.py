@@ -17,41 +17,38 @@ class PatientsApiImpl(BasePatientsApi):
     async def add_new_patient(self, patient: Patient) -> PatientReference:
         """
         Add a new patient to the system
-
-        Args:
-            patient (Patient): Patient information to add
-
-        Returns:
-           PatientReference: A reference to the patient object
         """
-
-        # get insti
-        if patient.batch_order is None or patient.batch_order is []:
+        if patient.batch_order is None or patient.batch_order == []:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Batch Order is None"
+                detail="Batch Order is None"
             )
-        else:
-            # batch order is a list for now, so just get the first item
-            insti = patient.batch_order[0].data.sending_institution
 
-            # TODO: change this to the actual insti code and patient count
-            insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
-            # Get patient count from batch
-            patient_count = patient.batch_order[0].data.patient_counter
+        # Get batch order document
+        batch_order = await BatchOrderDocument.get(patient.batch_order[0].id)
+        patient_count = batch_order.patient_counter or 0
 
-            new_patient = PatientDocument(**dict(
-                patient.__dict__,
-                patientCode=f'{insti_code}-P-{patient_count:05X}'
-            ))
+        # Get institute code from batch order
+        insti = batch_order.sending_institution
+        insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
 
-            result = await new_patient.save()
-            order_ref = PatientReference(id=str(result.id), data=result.model_dump())
+        # Create new patient
+        new_patient = PatientDocument(**dict(
+            patient.__dict__,
+            patientCode=f'{insti_code}-P-{patient_count:05X}'
+        ))
 
-            # increment counter in batch
-            await BatchOrderDocument.find_one(BatchOrderDocument.id == patient.batch_order.id).inc({BatchOrderDocument.patient_counter: 1})
+        # Save patient
+        result = await new_patient.save()
 
-            return order_ref
+        # Update batch order counter
+        batch_order.patient_counter = patient_count + 1
+        await batch_order.save()
+
+        # Create reference
+        patient_ref = PatientReference(id=str(result.id), data=result.model_dump())
+
+        return patient_ref
     
     async def get_all_patients(self) -> List[PatientReference]:
         """

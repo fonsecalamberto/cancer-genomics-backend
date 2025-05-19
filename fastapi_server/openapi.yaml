@@ -722,7 +722,7 @@ components:
           orderCode: orderCode
           sample: null
           status: DRAFT
-        dateUpdated: dateUpdated
+        dateUpdated: ""
       properties:
         batchCode:
           title: batchCode
@@ -764,7 +764,7 @@ components:
         dateUpdated:
           readOnly: true
           title: dateUpdated
-          type: string
+          type: date-time
         sampleCounter:
           title: sampleCounter
           type: number
@@ -808,7 +808,7 @@ components:
             orderCode: orderCode
             sample: null
             status: DRAFT
-          dateUpdated: dateUpdated
+          dateUpdated: ""
         id: "123456789012345678901234"
       properties:
         id:
@@ -961,7 +961,7 @@ components:
                   orderCode: orderCode
                   sample: null
                   status: DRAFT
-                dateUpdated: dateUpdated
+                dateUpdated: ""
               id: "123456789012345678901234"
             - data:
                 sampleCounter: 5.962133916683182
@@ -997,7 +997,7 @@ components:
                   orderCode: orderCode
                   sample: null
                   status: DRAFT
-                dateUpdated: dateUpdated
+                dateUpdated: ""
               id: "123456789012345678901234"
             middleName: middleName
             suffix: suffix
@@ -1048,7 +1048,7 @@ components:
                       orderCode: orderCode
                       sample: null
                       status: DRAFT
-                    dateUpdated: dateUpdated
+                    dateUpdated: ""
                   id: "123456789012345678901234"
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1099,7 +1099,7 @@ components:
                       orderCode: orderCode
                       sample: null
                       status: DRAFT
-                    dateUpdated: dateUpdated
+                    dateUpdated: ""
                   id: "123456789012345678901234"
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1160,7 +1160,7 @@ components:
                   orderCode: orderCode
                   sample: null
                   status: DRAFT
-                dateUpdated: dateUpdated
+                dateUpdated: ""
               id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
@@ -1208,7 +1208,7 @@ components:
               orderCode: orderCode
               sample: null
               status: DRAFT
-            dateUpdated: dateUpdated
+            dateUpdated: ""
           id: "123456789012345678901234"
         - data:
             sampleCounter: 5.962133916683182
@@ -1244,7 +1244,7 @@ components:
               orderCode: orderCode
               sample: null
               status: DRAFT
-            dateUpdated: dateUpdated
+            dateUpdated: ""
           id: "123456789012345678901234"
         middleName: middleName
         suffix: suffix
@@ -1295,7 +1295,7 @@ components:
                   orderCode: orderCode
                   sample: null
                   status: DRAFT
-                dateUpdated: dateUpdated
+                dateUpdated: ""
               id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
@@ -1346,7 +1346,7 @@ components:
                   orderCode: orderCode
                   sample: null
                   status: DRAFT
-                dateUpdated: dateUpdated
+                dateUpdated: ""
               id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
@@ -1433,7 +1433,7 @@ components:
                 orderCode: orderCode
                 sample: null
                 status: DRAFT
-              dateUpdated: dateUpdated
+              dateUpdated: ""
             id: "123456789012345678901234"
           - data:
               sampleCounter: 5.962133916683182
@@ -1469,7 +1469,7 @@ components:
                 orderCode: orderCode
                 sample: null
                 status: DRAFT
-              dateUpdated: dateUpdated
+              dateUpdated: ""
             id: "123456789012345678901234"
           middleName: middleName
           suffix: suffix
@@ -1520,7 +1520,7 @@ components:
                     orderCode: orderCode
                     sample: null
                     status: DRAFT
-                  dateUpdated: dateUpdated
+                  dateUpdated: ""
                 id: "123456789012345678901234"
               sampleType: Blood
               status: FOR RECEIVING
@@ -1571,7 +1571,7 @@ components:
                     orderCode: orderCode
                     sample: null
                     status: DRAFT
-                  dateUpdated: dateUpdated
+                  dateUpdated: ""
                 id: "123456789012345678901234"
               sampleType: Blood
               status: FOR RECEIVING
@@ -1646,7 +1646,7 @@ components:
               orderCode: orderCode
               sample: null
               status: DRAFT
-            dateUpdated: dateUpdated
+            dateUpdated: ""
           id: "123456789012345678901234"
         sampleType: Blood
         status: FOR RECEIVING
@@ -1724,7 +1724,7 @@ components:
                 orderCode: orderCode
                 sample: null
                 status: DRAFT
-              dateUpdated: dateUpdated
+              dateUpdated: ""
             id: "123456789012345678901234"
           sampleType: Blood
           status: FOR RECEIVING
