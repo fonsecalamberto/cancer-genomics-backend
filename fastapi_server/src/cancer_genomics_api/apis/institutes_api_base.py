@@ -3,7 +3,7 @@
 from typing import ClassVar, Dict, List, Tuple  # noqa: F401
 
 from pydantic import Field, StrictStr
-from typing import List
+from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
 from cancer_genomics_api.models.institute_reference import InstituteReference
@@ -35,4 +35,12 @@ class BaseInstitutesApi:
         self,
     ) -> List[InstituteReference]:
         """Retrieve a list of all registered institutes"""
+        ...
+
+
+    async def replace_institute(
+        self,
+        id: Annotated[StrictStr, Field(description="Institute ID to replace")],
+        institute: Institute,
+    ) -> InstituteReference:
         ...

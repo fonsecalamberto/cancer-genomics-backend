@@ -24,7 +24,7 @@ from fastapi import (  # noqa: F401
 
 from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
-from typing import List
+from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
 from cancer_genomics_api.models.institute_reference import InstituteReference
@@ -88,3 +88,23 @@ async def get_institutes(
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseInstitutesApi.subclasses[0]().get_institutes()
+
+
+@router.put(
+    "/institutes{id}",
+    responses={
+        200: {"model": InstituteReference, "description": "Institute replaced successfully"},
+        400: {"description": "Invalid input"},
+        404: {"description": "Institute not found"},
+    },
+    tags=["Institutes"],
+    summary="Replace institute data",
+    response_model_by_alias=True,
+)
+async def replace_institute(
+    id: Annotated[StrictStr, Field(description="Institute ID to replace")] = Path(..., description="Institute ID to replace"),
+    institute: Institute = Body(None, description=""),
+) -> InstituteReference:
+    if not BaseInstitutesApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseInstitutesApi.subclasses[0]().replace_institute(id, institute)
