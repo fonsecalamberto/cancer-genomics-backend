@@ -33,7 +33,7 @@ class Service(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = None
     price: Optional[Union[StrictFloat, StrictInt]] = None
-    answers: Optional[Dict[str, Any]] = None
+    answers: Optional[List[Any]] = None
     __properties: ClassVar[List[str]] = ["name", "price", "answers"]
 
     model_config = {
