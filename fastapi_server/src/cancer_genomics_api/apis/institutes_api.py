@@ -56,7 +56,7 @@ async def create_institute(
 
 
 @router.get(
-    "/institutes{id}",
+    "/institutes/{id}",
     responses={
         200: {"model": List[Institute], "description": "Successful operation"},
     },
@@ -91,7 +91,7 @@ async def get_institutes(
 
 
 @router.put(
-    "/institutes{id}",
+    "/institutes/{id}",
     responses={
         200: {"model": InstituteReference, "description": "Institute replaced successfully"},
         400: {"description": "Invalid input"},

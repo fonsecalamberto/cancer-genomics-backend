@@ -621,7 +621,7 @@ paths:
       summary: Create a new institute
       tags:
       - Institutes
-  /institutes{id}:
+  /institutes/{id}:
     get:
       description: Retrieve a list of all registered institutes
       operationId: get-institute-by-id
