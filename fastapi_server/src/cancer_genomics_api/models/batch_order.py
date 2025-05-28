@@ -49,8 +49,8 @@ class BatchOrder(BaseModel):
         if value is None:
             return value
 
-        if value not in ('DRAFT', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE',):
-            raise ValueError("must be one of enum values ('DRAFT', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE')")
+        if value not in ('DRAFT', 'ORDERED', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE',):
+            raise ValueError("must be one of enum values ('DRAFT', 'ORDERED', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE')")
         return value
 
     model_config = {

@@ -768,6 +768,7 @@ components:
         status:
           enum:
           - DRAFT
+          - ORDERED
           - CONFIRMED
           - FOR INSPECTION
           - FOR PROCESSING
