@@ -9,6 +9,7 @@ from cancer_genomics_api.apis.batch_orders_api import BaseBatchOrdersApi
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, PatientDocument, SampleDocument
 
@@ -51,6 +52,50 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         batch_ref = BatchOrderReference(id=str(result.id), data=result.model_dump())
         
         return batch_ref
+
+    async def add_patient_to_batch(self, id: str, patient: Patient) -> PatientReference:
+        """
+        Add a new patient to a batch order
+        """
+        # if patient.batch_order is None or patient.batch_order == []:
+        # raise HTTPException(
+        #     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        #     detail="Batch Order is None"
+        # )
+
+        # Get batch order document
+        batch_order = await BatchOrderDocument.get(id)
+        patient_count = batch_order.patient_counter or 0
+
+        # Get institute code from batch order
+        insti = batch_order.sending_institution
+        insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
+
+        # Create new patient
+        new_patient = PatientDocument(**dict(
+            patient.__dict__,
+            patientCode=f'{insti_code}-P-{patient_count:05X}'
+        ))
+
+        # Save patient
+        result = await new_patient.save()
+
+        # Update batch order counter
+        batch_order.patient_counter = patient_count + 1
+
+        # Define patients if not defined
+        if batch_order.patients is None:
+            batch_order.patients = []
+
+        # Add PatientReference to batch order
+        batch_order.patients.append(PatientReference(id=str(result.id)))
+
+        await batch_order.save()
+
+        # Create reference
+        patient_ref = PatientReference(id=str(result.id), data=result.model_dump())
+
+        return patient_ref
     
     async def get_batch_by_id(self, id: str) -> BatchOrder:
         """
@@ -81,15 +126,18 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
     async def get_patients_by_batch(self, id: str) -> List[PatientReference]:
         #batch = await BatchOrderDocument.get(id)
         #patients = list({order.patient for order in batch.order})
-        
-        results = await PatientDocument.find(PatientDocument.batch_order[0].id == id).aggregate([
-            {
-                "$project": {
-                    "id": { "$toString": "$_id" },
-                    "data": "$$ROOT"
-                }
-            }
-        ], projection_model=PatientReference).to_list()
+
+        # Get batch order document
+        batch_order = await BatchOrderDocument.get(id)
+
+        # Get PatientsReferences from batch order
+        patient_refs = batch_order.patients
+
+        results = []
+
+        for patient_ref in patient_refs:
+            patient = await PatientDocument.get(patient_ref.id)
+            results.append(PatientReference(id=str(patient.id), data=patient.model_dump()))
 
         return results
     

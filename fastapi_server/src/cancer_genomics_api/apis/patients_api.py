@@ -26,7 +26,6 @@ from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import List
 from typing_extensions import Annotated
-from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 
@@ -36,25 +35,6 @@ router = APIRouter()
 ns_pkg = openapi_server.impl
 for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     importlib.import_module(name)
-
-
-@router.post(
-    "/patients",
-    responses={
-        201: {"model": PatientReference, "description": "Created"},
-        422: {"model": MessageResponse, "description": "Unprocessable content"},
-    },
-    tags=["Patients"],
-    summary="Add a new patient",
-    response_model_by_alias=True,
-)
-async def add_new_patient(
-    patient: Annotated[Patient, Field(description="New patient")] = Body(None, description="New patient"),
-) -> PatientReference:
-    """Add new patient"""
-    if not BasePatientsApi.subclasses:
-        raise HTTPException(status_code=500, detail="Not implemented")
-    return await BasePatientsApi.subclasses[0]().add_new_patient(patient)
 
 
 @router.get(

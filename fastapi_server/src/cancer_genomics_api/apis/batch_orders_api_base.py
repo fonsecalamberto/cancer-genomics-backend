@@ -7,6 +7,7 @@ from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 
@@ -22,6 +23,15 @@ class BaseBatchOrdersApi:
         batch_order: Annotated[BatchOrder, Field(description="New order")],
     ) -> BatchOrderReference:
         """Add new batch order"""
+        ...
+
+
+    async def add_patient_to_batch(
+        self,
+        id: Annotated[StrictStr, Field(description="Batch Order ID")],
+        patient: Annotated[Patient, Field(description="New patient")],
+    ) -> PatientReference:
+        """Add a new patient to a batch order"""
         ...
 
 

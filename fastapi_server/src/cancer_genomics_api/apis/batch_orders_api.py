@@ -28,6 +28,7 @@ from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 
@@ -55,6 +56,25 @@ async def add_new_batch(
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().add_new_batch(batch_order)
+
+
+@router.post(
+    "/batchOrders/{id}/patients",
+    responses={
+        201: {"model": PatientReference, "description": "Created"},
+    },
+    tags=["Batch Orders"],
+    summary="Add a new patient to a batch order",
+    response_model_by_alias=True,
+)
+async def add_patient_to_batch(
+    id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+    patient: Annotated[Patient, Field(description="New patient")] = Body(None, description="New patient"),
+) -> PatientReference:
+    """Add a new patient to a batch order"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().add_patient_to_batch(id, patient)
 
 
 @router.get(
