@@ -59,6 +59,80 @@ paths:
       summary: Add a new patient to a batch order
       tags:
       - Batch Orders
+  /batchOrders/{batch_order_id}/patients/{patient_id}/samples:
+    get:
+      description: Get patient samples
+      operationId: get-patient-samples
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: batch_order_id
+        required: true
+        schema:
+          title: status
+          type: string
+        style: simple
+      - description: Patient ID
+        explode: false
+        in: path
+        name: patient_id
+        required: true
+        schema:
+          title: status
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Sample'
+                type: array
+          description: OK
+      summary: Get patient samples
+      tags:
+      - Batch Orders
+    post:
+      description: Add new sample to patient
+      operationId: add-new-sample-to-patient
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: batch_order_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: Patient ID
+        explode: false
+        in: path
+        name: patient_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sample'
+        description: New sample details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SampleReference'
+          description: Sample created
+        "400":
+          $ref: '#/components/responses/400'
+      summary: Add a new sample to a patient
+      tags:
+      - Batch Orders
   /batchOrders/{id}:
     get:
       description: Get batch order by id
@@ -299,53 +373,6 @@ paths:
                 $ref: '#/components/schemas/Sample'
           description: OK
       summary: Get sample by id
-      tags:
-      - Samples
-  /samples:
-    get:
-      description: Get samples
-      operationId: get-samples
-      parameters:
-      - description: Query
-        explode: true
-        in: query
-        name: query
-        required: false
-        schema:
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: '#/components/schemas/Sample'
-                type: array
-          description: OK
-      summary: Get samples
-      tags:
-      - Samples
-    post:
-      description: Add new sample
-      operationId: add-new-sample
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Sample'
-        description: New sample details
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Sample'
-          description: Sample created
-        "400":
-          $ref: '#/components/responses/400'
-      summary: Create a new sample
       tags:
       - Samples
   /services/{id}:

@@ -7,8 +7,11 @@ from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.sample import Sample
+from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 
 
@@ -23,6 +26,16 @@ class BaseBatchOrdersApi:
         batch_order: Annotated[BatchOrder, Field(description="New order")],
     ) -> BatchOrderReference:
         """Add new batch order"""
+        ...
+
+
+    async def add_new_sample_to_patient(
+        self,
+        batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")],
+        patient_id: Annotated[StrictStr, Field(description="Patient ID")],
+        sample: Annotated[Sample, Field(description="New sample details")],
+    ) -> SampleReference:
+        """Add new sample to patient"""
         ...
 
 
@@ -47,6 +60,15 @@ class BaseBatchOrdersApi:
         self,
     ) -> List[BatchOrderReference]:
         """Gets all orders visible to user"""
+        ...
+
+
+    async def get_patient_samples(
+        self,
+        batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")],
+        patient_id: Annotated[StrictStr, Field(description="Patient ID")],
+    ) -> List[Sample]:
+        """Get patient samples"""
         ...
 
 

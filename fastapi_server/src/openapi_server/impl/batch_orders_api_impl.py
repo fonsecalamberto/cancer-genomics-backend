@@ -11,6 +11,8 @@ from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
+from cancer_genomics_api.models.sample import Sample
+from cancer_genomics_api.models.sample_reference import SampleReference
 from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, PatientDocument, SampleDocument
 
 class BatchOrdersApiImpl(BaseBatchOrdersApi):
@@ -173,3 +175,78 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         )
         
         return batch_ref
+
+    async def add_new_sample_to_patient(self, batch_order_id: str, patient_id: str, sample: Sample) -> SampleReference:
+        """
+        Add a new sample to a patient
+        """
+        patient = await PatientDocument.get(patient_id)
+        if not patient:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Patient with id {patient_id} not found"
+            )
+
+        # Get batch order document
+        batch_order = await BatchOrderDocument.get(batch_order_id)
+        if not batch_order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Batch order with id {batch_order_id} not found"
+            )
+
+        # Get sample counter
+        sample_count = await SampleDocument.find({"patient.id": patient_id}).count()
+
+        # Create new sample
+        new_sample = SampleDocument(**dict(
+            sample.__dict__,
+            sample_code=f'{batch_order.batch_code}-S-{sample_count:03X}', 
+            status='FOR RECEIVING'
+        ))
+
+        # Save sample
+        result = await new_sample.save()
+
+        # Add sample to patient
+        patient.samples.append(SampleReference(id=str(result.id)))
+        await patient.save()
+
+        # Increment sample counter
+        batch_order.sample_counter = sample_count + 1
+        await batch_order.save()    
+
+        # Create reference
+        sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
+
+        return sample_ref
+
+    async def get_samples_by_patient(self, batch_order_id: str, patient_id: str) -> List[SampleReference]:
+        """
+        Get all samples for a patient
+        """
+        patient = await PatientDocument.get(patient_id)
+        if not patient:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Patient with id {patient_id} not found"
+            )
+
+        # Get batch order document
+        batch_order = await BatchOrderDocument.get(batch_order_id)
+        if not batch_order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Batch order with id {batch_order_id} not found"
+            )
+
+        # Get samples from patient
+        samples = patient.samples
+
+        results = []
+
+        for sample_ref in samples:
+            sample = await SampleDocument.get(sample_ref.id)
+            results.append(SampleReference(id=str(sample.id), data=sample.model_dump()))
+
+        return results

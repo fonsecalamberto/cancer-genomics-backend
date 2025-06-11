@@ -28,8 +28,11 @@ from typing import List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.sample import Sample
+from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 
 
@@ -56,6 +59,27 @@ async def add_new_batch(
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().add_new_batch(batch_order)
+
+
+@router.post(
+    "/batchOrders/{batch_order_id}/patients/{patient_id}/samples",
+    responses={
+        201: {"model": SampleReference, "description": "Sample created"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+    },
+    tags=["Batch Orders"],
+    summary="Add a new sample to a patient",
+    response_model_by_alias=True,
+)
+async def add_new_sample_to_patient(
+    batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+    patient_id: Annotated[StrictStr, Field(description="Patient ID")] = Path(..., description="Patient ID"),
+    sample: Annotated[Sample, Field(description="New sample details")] = Body(None, description="New sample details"),
+) -> SampleReference:
+    """Add new sample to patient"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().add_new_sample_to_patient(batch_order_id, patient_id, sample)
 
 
 @router.post(
@@ -110,6 +134,25 @@ async def get_batch_orders(
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().get_batch_orders()
+
+
+@router.get(
+    "/batchOrders/{batch_order_id}/patients/{patient_id}/samples",
+    responses={
+        200: {"model": List[Sample], "description": "OK"},
+    },
+    tags=["Batch Orders"],
+    summary="Get patient samples",
+    response_model_by_alias=True,
+)
+async def get_patient_samples(
+    batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+    patient_id: Annotated[StrictStr, Field(description="Patient ID")] = Path(..., description="Patient ID"),
+) -> List[Sample]:
+    """Get patient samples"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().get_patient_samples(batch_order_id, patient_id)
 
 
 @router.get(
