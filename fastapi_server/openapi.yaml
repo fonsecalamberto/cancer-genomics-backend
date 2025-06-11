@@ -1113,6 +1113,74 @@ components:
       title: Order
     OrderReference:
       example:
+        data:
+          patient:
+            data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              patientCode: patientCode
+            id: "123456789012345678901234"
+          service:
+            data:
+              price: 0.8008281904610115
+              name: name
+              answers:
+              - answers
+              - answers
+            id: "123456789012345678901234"
+          orderCode: orderCode
+          sample:
+            data:
+              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+              service:
+                data:
+                  price: 0.8008281904610115
+                  name: name
+                  answers:
+                  - answers
+                  - answers
+                id: "123456789012345678901234"
+              sampleCode: sampleCode
+              sampleType: Blood
+              status: FOR RECEIVING
+              sampleBarcode: sampleBarcode
+            id: "123456789012345678901234"
+          status: DRAFT
         id: "123456789012345678901234"
       properties:
         id:
@@ -1122,6 +1190,8 @@ components:
           title: ObjectID
           type: string
           x-faker: database.mongodbObjectId
+        data:
+          $ref: '#/components/schemas/Order'
       required:
       - id
       title: OrderReference

@@ -21,8 +21,9 @@ import json
 
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
+from cancer_genomics_api.models.order import Order
 try:
     from typing import Self
 except ImportError:
@@ -33,7 +34,8 @@ class OrderReference(BaseModel):
     OrderReference
     """ # noqa: E501
     id: Annotated[str, Field(strict=True)] = Field(description="A 24-character hexadecimal string representing a MongoDB ObjectId.")
-    __properties: ClassVar[List[str]] = ["id"]
+    data: Optional[Order] = None
+    __properties: ClassVar[List[str]] = ["id", "data"]
 
     @field_validator('id')
     def id_validate_regular_expression(cls, value):
@@ -79,6 +81,14 @@ class OrderReference(BaseModel):
             },
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of data
+        if self.data:
+            _dict['data'] = self.data.to_dict()
+        # set to None if data (nullable) is None
+        # and model_fields_set contains the field
+        if self.data is None and "data" in self.model_fields_set:
+            _dict['data'] = None
+
         return _dict
 
     @classmethod
@@ -91,7 +101,8 @@ class OrderReference(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "id": obj.get("id")
+            "id": obj.get("id"),
+            "data": Order.from_dict(obj.get("data")) if obj.get("data") is not None else None
         })
         return _obj
 
