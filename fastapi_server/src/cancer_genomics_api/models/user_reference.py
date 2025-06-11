@@ -21,7 +21,7 @@ import json
 
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from cancer_genomics_api.models.user import User
 try:
@@ -34,7 +34,7 @@ class UserReference(BaseModel):
     UserReference
     """ # noqa: E501
     id: Annotated[str, Field(strict=True)] = Field(description="A 24-character hexadecimal string representing a MongoDB ObjectId.")
-    data: User
+    data: Optional[User] = None
     __properties: ClassVar[List[str]] = ["id", "data"]
 
     @field_validator('id')

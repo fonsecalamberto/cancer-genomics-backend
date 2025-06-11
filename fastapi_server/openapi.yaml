@@ -30,6 +30,35 @@ paths:
       summary: Get patients by batch order
       tags:
       - Batch Orders
+    post:
+      description: Add a new patient to a batch order
+      operationId: add-patient-to-batch
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Patient'
+        description: New patient
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientReference'
+          description: Created
+      summary: Add a new patient to a batch order
+      tags:
+      - Batch Orders
   /batchOrders/{id}:
     get:
       description: Get batch order by id
@@ -246,28 +275,6 @@ paths:
                 type: array
           description: List of patients
       summary: Get all patients
-      tags:
-      - Patients
-    post:
-      description: Add new patient
-      operationId: add-new-patient
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Patient'
-        description: New patient
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PatientReference'
-          description: Created
-        "422":
-          $ref: '#/components/responses/422'
-      summary: Add a new patient
       tags:
       - Patients
   /samples/{id}:
@@ -693,12 +700,6 @@ components:
           schema:
             $ref: '#/components/schemas/MessageResponse'
       description: Not found
-    "422":
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/MessageResponse'
-      description: Unprocessable content
     "500":
       content:
         application/json:
@@ -974,7 +975,6 @@ components:
         data:
           $ref: '#/components/schemas/BatchOrder'
       required:
-      - data
       - id
       title: BatchOrderReference
     Institute:
@@ -1016,7 +1016,6 @@ components:
         data:
           $ref: '#/components/schemas/Institute'
       required:
-      - data
       - id
       title: InstituteReference
     MessageResponse:
@@ -1326,7 +1325,6 @@ components:
         data:
           $ref: '#/components/schemas/Patient'
       required:
-      - data
       - id
       title: PatientReference
     NewPatient:
@@ -1453,7 +1451,6 @@ components:
         data:
           $ref: '#/components/schemas/Service'
       required:
-      - data
       - id
       title: ServiceReference
     User:
@@ -1519,7 +1516,6 @@ components:
         data:
           $ref: '#/components/schemas/User'
       required:
-      - data
       - id
       title: UserReference
     Sex:
