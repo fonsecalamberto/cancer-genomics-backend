@@ -768,10 +768,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -783,10 +785,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -808,10 +812,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -823,10 +829,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -915,10 +923,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -930,10 +940,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -955,10 +967,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -970,10 +984,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -1071,10 +1087,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1086,10 +1104,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1101,9 +1121,9 @@ components:
           data:
             price: 0.8008281904610115
             name: name
-            answers:
-            - answers
-            - answers
+            questions:
+            - questions
+            - questions
           id: "123456789012345678901234"
         orderCode: orderCode
         sample:
@@ -1113,10 +1133,12 @@ components:
               data:
                 price: 0.8008281904610115
                 name: name
-                answers:
-                - answers
-                - answers
+                questions:
+                - questions
+                - questions
               id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
             sampleCode: sampleCode
             sampleType: Blood
             status: FOR RECEIVING
@@ -1156,10 +1178,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -1171,10 +1195,12 @@ components:
                     data:
                       price: 0.8008281904610115
                       name: name
-                      answers:
-                      - answers
-                      - answers
+                      questions:
+                      - questions
+                      - questions
                     id: "123456789012345678901234"
+                  service_answers:
+                    key: service_answers
                   sampleCode: sampleCode
                   sampleType: Blood
                   status: FOR RECEIVING
@@ -1186,9 +1212,9 @@ components:
             data:
               price: 0.8008281904610115
               name: name
-              answers:
-              - answers
-              - answers
+              questions:
+              - questions
+              - questions
             id: "123456789012345678901234"
           orderCode: orderCode
           sample:
@@ -1198,10 +1224,12 @@ components:
                 data:
                   price: 0.8008281904610115
                   name: name
-                  answers:
-                  - answers
-                  - answers
+                  questions:
+                  - questions
+                  - questions
                 id: "123456789012345678901234"
+              service_answers:
+                key: service_answers
               sampleCode: sampleCode
               sampleType: Blood
               status: FOR RECEIVING
@@ -1242,10 +1270,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1257,10 +1287,12 @@ components:
                   data:
                     price: 0.8008281904610115
                     name: name
-                    answers:
-                    - answers
-                    - answers
+                    questions:
+                    - questions
+                    - questions
                   id: "123456789012345678901234"
+                service_answers:
+                  key: service_answers
                 sampleCode: sampleCode
                 sampleType: Blood
                 status: FOR RECEIVING
@@ -1272,9 +1304,9 @@ components:
           data:
             price: 0.8008281904610115
             name: name
-            answers:
-            - answers
-            - answers
+            questions:
+            - questions
+            - questions
           id: "123456789012345678901234"
         orderCode: orderCode
         sample:
@@ -1284,10 +1316,12 @@ components:
               data:
                 price: 0.8008281904610115
                 name: name
-                answers:
-                - answers
-                - answers
+                questions:
+                - questions
+                - questions
               id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
             sampleCode: sampleCode
             sampleType: Blood
             status: FOR RECEIVING
@@ -1310,10 +1344,12 @@ components:
               data:
                 price: 0.8008281904610115
                 name: name
-                answers:
-                - answers
-                - answers
+                questions:
+                - questions
+                - questions
               id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
             sampleCode: sampleCode
             sampleType: Blood
             status: FOR RECEIVING
@@ -1325,10 +1361,12 @@ components:
               data:
                 price: 0.8008281904610115
                 name: name
-                answers:
-                - answers
-                - answers
+                questions:
+                - questions
+                - questions
               id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
             sampleCode: sampleCode
             sampleType: Blood
             status: FOR RECEIVING
@@ -1385,10 +1423,12 @@ components:
                 data:
                   price: 0.8008281904610115
                   name: name
-                  answers:
-                  - answers
-                  - answers
+                  questions:
+                  - questions
+                  - questions
                 id: "123456789012345678901234"
+              service_answers:
+                key: service_answers
               sampleCode: sampleCode
               sampleType: Blood
               status: FOR RECEIVING
@@ -1400,10 +1440,12 @@ components:
                 data:
                   price: 0.8008281904610115
                   name: name
-                  answers:
-                  - answers
-                  - answers
+                  questions:
+                  - questions
+                  - questions
                 id: "123456789012345678901234"
+              service_answers:
+                key: service_answers
               sampleCode: sampleCode
               sampleType: Blood
               status: FOR RECEIVING
@@ -1438,10 +1480,12 @@ components:
           data:
             price: 0.8008281904610115
             name: name
-            answers:
-            - answers
-            - answers
+            questions:
+            - questions
+            - questions
           id: "123456789012345678901234"
+        service_answers:
+          key: service_answers
         sampleCode: sampleCode
         sampleType: Blood
         status: FOR RECEIVING
@@ -1458,6 +1502,10 @@ components:
           $ref: '#/components/schemas/SampleType'
         service:
           $ref: '#/components/schemas/ServiceReference'
+        service_answers:
+          additionalProperties:
+            type: string
+          title: service_answers
         sampleBarcode:
           title: sampleBarcode
           type: string
@@ -1476,10 +1524,12 @@ components:
             data:
               price: 0.8008281904610115
               name: name
-              answers:
-              - answers
-              - answers
+              questions:
+              - questions
+              - questions
             id: "123456789012345678901234"
+          service_answers:
+            key: service_answers
           sampleCode: sampleCode
           sampleType: Blood
           status: FOR RECEIVING
@@ -1508,9 +1558,9 @@ components:
       example:
         price: 0.8008281904610115
         name: name
-        answers:
-        - answers
-        - answers
+        questions:
+        - questions
+        - questions
       properties:
         name:
           title: name
@@ -1522,10 +1572,10 @@ components:
             datatype.number:
               min: 1
               max: 200
-        answers:
+        questions:
           items:
             type: string
-          title: answers
+          title: questions
           type: array
       title: Service
     ServiceReference:
@@ -1533,9 +1583,9 @@ components:
         data:
           price: 0.8008281904610115
           name: name
-          answers:
-          - answers
-          - answers
+          questions:
+          - questions
+          - questions
         id: "123456789012345678901234"
       properties:
         id:

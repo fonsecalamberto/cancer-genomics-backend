@@ -39,9 +39,10 @@ class Sample(BaseModel):
     status: Optional[SampleStatus] = None
     sample_type: Optional[SampleType] = Field(default=None, alias="sampleType")
     service: Optional[ServiceReference] = None
+    service_answers: Optional[Dict[str, StrictStr]] = None
     sample_barcode: Optional[StrictStr] = Field(default=None, alias="sampleBarcode")
     sample_collection_date: Optional[datetime] = Field(default=None, alias="sampleCollectionDate")
-    __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "service", "sampleBarcode", "sampleCollectionDate"]
+    __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "service", "service_answers", "sampleBarcode", "sampleCollectionDate"]
 
     model_config = {
         "populate_by_name": True,
@@ -99,6 +100,7 @@ class Sample(BaseModel):
             "status": obj.get("status"),
             "sampleType": obj.get("sampleType"),
             "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None,
+            "service_answers": obj.get("service_answers"),
             "sampleBarcode": obj.get("sampleBarcode"),
             "sampleCollectionDate": obj.get("sampleCollectionDate")
         })

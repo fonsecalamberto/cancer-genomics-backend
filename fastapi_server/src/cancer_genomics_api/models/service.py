@@ -33,8 +33,8 @@ class Service(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = None
     price: Optional[Union[StrictFloat, StrictInt]] = None
-    answers: Optional[List[StrictStr]] = None
-    __properties: ClassVar[List[str]] = ["name", "price", "answers"]
+    questions: Optional[List[StrictStr]] = None
+    __properties: ClassVar[List[str]] = ["name", "price", "questions"]
 
     model_config = {
         "populate_by_name": True,
@@ -87,7 +87,7 @@ class Service(BaseModel):
         _obj = cls.model_validate({
             "name": obj.get("name"),
             "price": obj.get("price"),
-            "answers": obj.get("answers")
+            "questions": obj.get("questions")
         })
         return _obj
 
