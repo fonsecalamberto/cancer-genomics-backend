@@ -24,6 +24,15 @@ class OrdersApiImpl(BaseOrdersApi):
         """
         order_code = new_order.sample.data.sample_code
 
+        # clean new_order.sample.data
+        new_order.sample.data = None
+
+        # clean new_order.patient.data
+        new_order.patient.data = None
+
+        # clean new_order.service.data
+        new_order.service.data = None
+
         new_order = OrderDocument(**dict(
             new_order.__dict__,
             orderCode=order_code[:-5] + 'O' + order_code[-4:],

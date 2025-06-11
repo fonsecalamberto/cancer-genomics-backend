@@ -32,9 +32,14 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         institute = await InstituteDocument.get(batch_order.sending_institution.id)
         batch_number = institute.batch_order_counter or 0
 
+        # clean batch_order.sending_institution.data
+        batch_order.sending_institution.data = None
+
         # Create new batch
         new_batch = BatchOrderDocument(**dict(
             batch_order.__dict__,
+            patients=[],
+            patient_counter=0,
             batchCode=f'PGC-{batch_number:05X}',
             status="DRAFT",
             orderCount=0,
