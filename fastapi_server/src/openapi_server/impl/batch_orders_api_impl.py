@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+from fastapi import HTTPException
 from typing_extensions import Annotated
 from uuid import uuid4
 
@@ -93,6 +94,29 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         return results
     
     async def update_batch_order_status(self, id: str, update_batch_order_status_request: UpdateBatchOrderStatusRequest) -> BatchOrderReference:
-        batch = await BatchOrderDocument.find_one(BatchOrderDocument.id == id).set({BatchOrderDocument.status: update_batch_order_status_request.status})
+        """
+        Update the status of a specific batch order
         
-        return batch
+        Args:
+            id: The batch order ID
+            update_batch_order_status_request: The new status
+            
+        Returns:
+            BatchOrderReference: Updated batch order reference
+        """
+        # First get the batch order
+        batch = await BatchOrderDocument.get(id)
+        if not batch:
+            raise HTTPException(status_code=404, detail="Batch order not found")
+
+        # Update the status
+        batch.status = update_batch_order_status_request.status
+        updated_batch = await batch.save()
+
+        # Create and return reference
+        batch_ref = BatchOrderReference(
+            id=str(updated_batch.id),
+            data=updated_batch.model_dump()
+        )
+        
+        return batch_ref

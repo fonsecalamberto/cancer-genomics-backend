@@ -721,43 +721,99 @@ components:
       x-faker: database.mongodbObjectId
     BatchOrder:
       example:
-        sampleCounter: 5.962133916683182
+        sampleCounter: 1.4658129805029452
         notes: notes
-        patientCounter: 5.637376656633329
+        patientCounter: 5.962133916683182
         batchCode: batchCode
-        orderCount: 1.4658129805029452
+        patients:
+        - data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            patientCode: patientCode
+          id: "123456789012345678901234"
+        - data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            patientCode: patientCode
+          id: "123456789012345678901234"
+        orderCount: 6.027456183070403
         status: DRAFT
         sendingInstitution:
           data:
             address: address
             name: name
-            batchOrderCounter: 6.027456183070403
+            batchOrderCounter: 0.8008281904610115
           id: "123456789012345678901234"
-        order:
-        - patient: null
-          service:
-            data:
-              price: 0.8008281904610115
-              name: name
-              answers:
-              - answers
-              - answers
-            id: "123456789012345678901234"
-          orderCode: orderCode
-          sample: null
-          status: DRAFT
-        - patient: null
-          service:
-            data:
-              price: 0.8008281904610115
-              name: name
-              answers:
-              - answers
-              - answers
-            id: "123456789012345678901234"
-          orderCode: orderCode
-          sample: null
-          status: DRAFT
         dateUpdated: dateUpdated
       properties:
         batchCode:
@@ -787,11 +843,6 @@ components:
             datatype.number:
               min: 1
               max: 10
-        order:
-          items:
-            $ref: '#/components/schemas/Order'
-          title: order
-          type: array
         notes:
           title: notes
           type: string
@@ -808,47 +859,108 @@ components:
         patientCounter:
           title: patientCounter
           type: number
+        patients:
+          items:
+            $ref: '#/components/schemas/PatientReference'
+          title: patients
+          type: array
       title: BatchOrder
     BatchOrderReference:
       example:
         data:
-          sampleCounter: 5.962133916683182
+          sampleCounter: 1.4658129805029452
           notes: notes
-          patientCounter: 5.637376656633329
+          patientCounter: 5.962133916683182
           batchCode: batchCode
-          orderCount: 1.4658129805029452
+          patients:
+          - data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              patientCode: patientCode
+            id: "123456789012345678901234"
+          - data:
+              firstName: firstName
+              lastName: lastName
+              sex: Male
+              middleName: middleName
+              suffix: suffix
+              birthDate: 2000-01-23
+              samples:
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              - data:
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  service:
+                    data:
+                      price: 0.8008281904610115
+                      name: name
+                      answers:
+                      - answers
+                      - answers
+                    id: "123456789012345678901234"
+                  sampleCode: sampleCode
+                  sampleType: Blood
+                  status: FOR RECEIVING
+                  sampleBarcode: sampleBarcode
+                id: "123456789012345678901234"
+              patientCode: patientCode
+            id: "123456789012345678901234"
+          orderCount: 6.027456183070403
           status: DRAFT
           sendingInstitution:
             data:
               address: address
               name: name
-              batchOrderCounter: 6.027456183070403
+              batchOrderCounter: 0.8008281904610115
             id: "123456789012345678901234"
-          order:
-          - patient: null
-            service:
-              data:
-                price: 0.8008281904610115
-                name: name
-                answers:
-                - answers
-                - answers
-              id: "123456789012345678901234"
-            orderCode: orderCode
-            sample: null
-            status: DRAFT
-          - patient: null
-            service:
-              data:
-                price: 0.8008281904610115
-                name: name
-                answers:
-                - answers
-                - answers
-              id: "123456789012345678901234"
-            orderCode: orderCode
-            sample: null
-            status: DRAFT
           dateUpdated: dateUpdated
         id: "123456789012345678901234"
       properties:
@@ -869,7 +981,7 @@ components:
       example:
         address: address
         name: name
-        batchOrderCounter: 6.027456183070403
+        batchOrderCounter: 0.8008281904610115
       properties:
         name:
           title: name
@@ -891,7 +1003,7 @@ components:
         data:
           address: address
           name: name
-          batchOrderCounter: 6.027456183070403
+          batchOrderCounter: 0.8008281904610115
         id: "123456789012345678901234"
       properties:
         id:
@@ -918,7 +1030,47 @@ components:
     Order:
       description: ""
       example:
-        patient: null
+        patient:
+          data:
+            firstName: firstName
+            lastName: lastName
+            sex: Male
+            middleName: middleName
+            suffix: suffix
+            birthDate: 2000-01-23
+            samples:
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            - data:
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                service:
+                  data:
+                    price: 0.8008281904610115
+                    name: name
+                    answers:
+                    - answers
+                    - answers
+                  id: "123456789012345678901234"
+                sampleCode: sampleCode
+                sampleType: Blood
+                status: FOR RECEIVING
+                sampleBarcode: sampleBarcode
+              id: "123456789012345678901234"
+            patientCode: patientCode
+          id: "123456789012345678901234"
         service:
           data:
             price: 0.8008281904610115
@@ -928,7 +1080,22 @@ components:
             - answers
           id: "123456789012345678901234"
         orderCode: orderCode
-        sample: null
+        sample:
+          data:
+            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+            service:
+              data:
+                price: 0.8008281904610115
+                name: name
+                answers:
+                - answers
+                - answers
+              id: "123456789012345678901234"
+            sampleCode: sampleCode
+            sampleType: Blood
+            status: FOR RECEIVING
+            sampleBarcode: sampleBarcode
+          id: "123456789012345678901234"
         status: DRAFT
       properties:
         orderCode:
@@ -969,94 +1136,12 @@ components:
             firstName: firstName
             lastName: lastName
             sex: Male
-            batchOrder:
-            - data:
-                sampleCounter: 5.962133916683182
-                notes: notes
-                patientCounter: 5.637376656633329
-                batchCode: batchCode
-                orderCount: 1.4658129805029452
-                status: DRAFT
-                sendingInstitution:
-                  data:
-                    address: address
-                    name: name
-                    batchOrderCounter: 6.027456183070403
-                  id: "123456789012345678901234"
-                order:
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                dateUpdated: dateUpdated
-              id: "123456789012345678901234"
-            - data:
-                sampleCounter: 5.962133916683182
-                notes: notes
-                patientCounter: 5.637376656633329
-                batchCode: batchCode
-                orderCount: 1.4658129805029452
-                status: DRAFT
-                sendingInstitution:
-                  data:
-                    address: address
-                    name: name
-                    batchOrderCounter: 6.027456183070403
-                  id: "123456789012345678901234"
-                order:
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                dateUpdated: dateUpdated
-              id: "123456789012345678901234"
             middleName: middleName
             suffix: suffix
             birthDate: 2000-01-23
             samples:
             - data:
                 sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-                patient: null
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1066,54 +1151,12 @@ components:
                     - answers
                   id: "123456789012345678901234"
                 sampleCode: sampleCode
-                batchOrder:
-                  data:
-                    sampleCounter: 5.962133916683182
-                    notes: notes
-                    patientCounter: 5.637376656633329
-                    batchCode: batchCode
-                    orderCount: 1.4658129805029452
-                    status: DRAFT
-                    sendingInstitution:
-                      data:
-                        address: address
-                        name: name
-                        batchOrderCounter: 6.027456183070403
-                      id: "123456789012345678901234"
-                    order:
-                    - patient: null
-                      service:
-                        data:
-                          price: 0.8008281904610115
-                          name: name
-                          answers:
-                          - answers
-                          - answers
-                        id: "123456789012345678901234"
-                      orderCode: orderCode
-                      sample: null
-                      status: DRAFT
-                    - patient: null
-                      service:
-                        data:
-                          price: 0.8008281904610115
-                          name: name
-                          answers:
-                          - answers
-                          - answers
-                        id: "123456789012345678901234"
-                      orderCode: orderCode
-                      sample: null
-                      status: DRAFT
-                    dateUpdated: dateUpdated
-                  id: "123456789012345678901234"
                 sampleType: Blood
                 status: FOR RECEIVING
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
                 sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-                patient: null
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1123,47 +1166,6 @@ components:
                     - answers
                   id: "123456789012345678901234"
                 sampleCode: sampleCode
-                batchOrder:
-                  data:
-                    sampleCounter: 5.962133916683182
-                    notes: notes
-                    patientCounter: 5.637376656633329
-                    batchCode: batchCode
-                    orderCount: 1.4658129805029452
-                    status: DRAFT
-                    sendingInstitution:
-                      data:
-                        address: address
-                        name: name
-                        batchOrderCounter: 6.027456183070403
-                      id: "123456789012345678901234"
-                    order:
-                    - patient: null
-                      service:
-                        data:
-                          price: 0.8008281904610115
-                          name: name
-                          answers:
-                          - answers
-                          - answers
-                        id: "123456789012345678901234"
-                      orderCode: orderCode
-                      sample: null
-                      status: DRAFT
-                    - patient: null
-                      service:
-                        data:
-                          price: 0.8008281904610115
-                          name: name
-                          answers:
-                          - answers
-                          - answers
-                        id: "123456789012345678901234"
-                      orderCode: orderCode
-                      sample: null
-                      status: DRAFT
-                    dateUpdated: dateUpdated
-                  id: "123456789012345678901234"
                 sampleType: Blood
                 status: FOR RECEIVING
                 sampleBarcode: sampleBarcode
@@ -1182,7 +1184,6 @@ components:
         sample:
           data:
             sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-            patient: null
             service:
               data:
                 price: 0.8008281904610115
@@ -1192,47 +1193,6 @@ components:
                 - answers
               id: "123456789012345678901234"
             sampleCode: sampleCode
-            batchOrder:
-              data:
-                sampleCounter: 5.962133916683182
-                notes: notes
-                patientCounter: 5.637376656633329
-                batchCode: batchCode
-                orderCount: 1.4658129805029452
-                status: DRAFT
-                sendingInstitution:
-                  data:
-                    address: address
-                    name: name
-                    batchOrderCounter: 6.027456183070403
-                  id: "123456789012345678901234"
-                order:
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                dateUpdated: dateUpdated
-              id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
             sampleBarcode: sampleBarcode
@@ -1244,94 +1204,12 @@ components:
         firstName: firstName
         lastName: lastName
         sex: Male
-        batchOrder:
-        - data:
-            sampleCounter: 5.962133916683182
-            notes: notes
-            patientCounter: 5.637376656633329
-            batchCode: batchCode
-            orderCount: 1.4658129805029452
-            status: DRAFT
-            sendingInstitution:
-              data:
-                address: address
-                name: name
-                batchOrderCounter: 6.027456183070403
-              id: "123456789012345678901234"
-            order:
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            dateUpdated: dateUpdated
-          id: "123456789012345678901234"
-        - data:
-            sampleCounter: 5.962133916683182
-            notes: notes
-            patientCounter: 5.637376656633329
-            batchCode: batchCode
-            orderCount: 1.4658129805029452
-            status: DRAFT
-            sendingInstitution:
-              data:
-                address: address
-                name: name
-                batchOrderCounter: 6.027456183070403
-              id: "123456789012345678901234"
-            order:
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            dateUpdated: dateUpdated
-          id: "123456789012345678901234"
         middleName: middleName
         suffix: suffix
         birthDate: 2000-01-23
         samples:
         - data:
             sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-            patient: null
             service:
               data:
                 price: 0.8008281904610115
@@ -1341,54 +1219,12 @@ components:
                 - answers
               id: "123456789012345678901234"
             sampleCode: sampleCode
-            batchOrder:
-              data:
-                sampleCounter: 5.962133916683182
-                notes: notes
-                patientCounter: 5.637376656633329
-                batchCode: batchCode
-                orderCount: 1.4658129805029452
-                status: DRAFT
-                sendingInstitution:
-                  data:
-                    address: address
-                    name: name
-                    batchOrderCounter: 6.027456183070403
-                  id: "123456789012345678901234"
-                order:
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                dateUpdated: dateUpdated
-              id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
             sampleBarcode: sampleBarcode
           id: "123456789012345678901234"
         - data:
             sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-            patient: null
             service:
               data:
                 price: 0.8008281904610115
@@ -1398,47 +1234,6 @@ components:
                 - answers
               id: "123456789012345678901234"
             sampleCode: sampleCode
-            batchOrder:
-              data:
-                sampleCounter: 5.962133916683182
-                notes: notes
-                patientCounter: 5.637376656633329
-                batchCode: batchCode
-                orderCount: 1.4658129805029452
-                status: DRAFT
-                sendingInstitution:
-                  data:
-                    address: address
-                    name: name
-                    batchOrderCounter: 6.027456183070403
-                  id: "123456789012345678901234"
-                order:
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                - patient: null
-                  service:
-                    data:
-                      price: 0.8008281904610115
-                      name: name
-                      answers:
-                      - answers
-                      - answers
-                    id: "123456789012345678901234"
-                  orderCode: orderCode
-                  sample: null
-                  status: DRAFT
-                dateUpdated: dateUpdated
-              id: "123456789012345678901234"
             sampleType: Blood
             status: FOR RECEIVING
             sampleBarcode: sampleBarcode
@@ -1477,11 +1272,6 @@ components:
             $ref: '#/components/schemas/SampleReference'
           title: samples
           type: array
-        batchOrder:
-          items:
-            $ref: '#/components/schemas/BatchOrderReference'
-          title: batchOrder
-          type: array
       title: Patient
     PatientReference:
       example:
@@ -1489,94 +1279,12 @@ components:
           firstName: firstName
           lastName: lastName
           sex: Male
-          batchOrder:
-          - data:
-              sampleCounter: 5.962133916683182
-              notes: notes
-              patientCounter: 5.637376656633329
-              batchCode: batchCode
-              orderCount: 1.4658129805029452
-              status: DRAFT
-              sendingInstitution:
-                data:
-                  address: address
-                  name: name
-                  batchOrderCounter: 6.027456183070403
-                id: "123456789012345678901234"
-              order:
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              dateUpdated: dateUpdated
-            id: "123456789012345678901234"
-          - data:
-              sampleCounter: 5.962133916683182
-              notes: notes
-              patientCounter: 5.637376656633329
-              batchCode: batchCode
-              orderCount: 1.4658129805029452
-              status: DRAFT
-              sendingInstitution:
-                data:
-                  address: address
-                  name: name
-                  batchOrderCounter: 6.027456183070403
-                id: "123456789012345678901234"
-              order:
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              dateUpdated: dateUpdated
-            id: "123456789012345678901234"
           middleName: middleName
           suffix: suffix
           birthDate: 2000-01-23
           samples:
           - data:
               sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-              patient: null
               service:
                 data:
                   price: 0.8008281904610115
@@ -1586,54 +1294,12 @@ components:
                   - answers
                 id: "123456789012345678901234"
               sampleCode: sampleCode
-              batchOrder:
-                data:
-                  sampleCounter: 5.962133916683182
-                  notes: notes
-                  patientCounter: 5.637376656633329
-                  batchCode: batchCode
-                  orderCount: 1.4658129805029452
-                  status: DRAFT
-                  sendingInstitution:
-                    data:
-                      address: address
-                      name: name
-                      batchOrderCounter: 6.027456183070403
-                    id: "123456789012345678901234"
-                  order:
-                  - patient: null
-                    service:
-                      data:
-                        price: 0.8008281904610115
-                        name: name
-                        answers:
-                        - answers
-                        - answers
-                      id: "123456789012345678901234"
-                    orderCode: orderCode
-                    sample: null
-                    status: DRAFT
-                  - patient: null
-                    service:
-                      data:
-                        price: 0.8008281904610115
-                        name: name
-                        answers:
-                        - answers
-                        - answers
-                      id: "123456789012345678901234"
-                    orderCode: orderCode
-                    sample: null
-                    status: DRAFT
-                  dateUpdated: dateUpdated
-                id: "123456789012345678901234"
               sampleType: Blood
               status: FOR RECEIVING
               sampleBarcode: sampleBarcode
             id: "123456789012345678901234"
           - data:
               sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-              patient: null
               service:
                 data:
                   price: 0.8008281904610115
@@ -1643,47 +1309,6 @@ components:
                   - answers
                 id: "123456789012345678901234"
               sampleCode: sampleCode
-              batchOrder:
-                data:
-                  sampleCounter: 5.962133916683182
-                  notes: notes
-                  patientCounter: 5.637376656633329
-                  batchCode: batchCode
-                  orderCount: 1.4658129805029452
-                  status: DRAFT
-                  sendingInstitution:
-                    data:
-                      address: address
-                      name: name
-                      batchOrderCounter: 6.027456183070403
-                    id: "123456789012345678901234"
-                  order:
-                  - patient: null
-                    service:
-                      data:
-                        price: 0.8008281904610115
-                        name: name
-                        answers:
-                        - answers
-                        - answers
-                      id: "123456789012345678901234"
-                    orderCode: orderCode
-                    sample: null
-                    status: DRAFT
-                  - patient: null
-                    service:
-                      data:
-                        price: 0.8008281904610115
-                        name: name
-                        answers:
-                        - answers
-                        - answers
-                      id: "123456789012345678901234"
-                    orderCode: orderCode
-                    sample: null
-                    status: DRAFT
-                  dateUpdated: dateUpdated
-                id: "123456789012345678901234"
               sampleType: Blood
               status: FOR RECEIVING
               sampleBarcode: sampleBarcode
@@ -1714,7 +1339,6 @@ components:
     Sample:
       example:
         sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-        patient: null
         service:
           data:
             price: 0.8008281904610115
@@ -1724,47 +1348,6 @@ components:
             - answers
           id: "123456789012345678901234"
         sampleCode: sampleCode
-        batchOrder:
-          data:
-            sampleCounter: 5.962133916683182
-            notes: notes
-            patientCounter: 5.637376656633329
-            batchCode: batchCode
-            orderCount: 1.4658129805029452
-            status: DRAFT
-            sendingInstitution:
-              data:
-                address: address
-                name: name
-                batchOrderCounter: 6.027456183070403
-              id: "123456789012345678901234"
-            order:
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            - patient: null
-              service:
-                data:
-                  price: 0.8008281904610115
-                  name: name
-                  answers:
-                  - answers
-                  - answers
-                id: "123456789012345678901234"
-              orderCode: orderCode
-              sample: null
-              status: DRAFT
-            dateUpdated: dateUpdated
-          id: "123456789012345678901234"
         sampleType: Blood
         status: FOR RECEIVING
         sampleBarcode: sampleBarcode
@@ -1778,12 +1361,8 @@ components:
           $ref: '#/components/schemas/SampleStatus'
         sampleType:
           $ref: '#/components/schemas/SampleType'
-        patient:
-          $ref: '#/components/schemas/PatientReference'
         service:
           $ref: '#/components/schemas/ServiceReference'
-        batchOrder:
-          $ref: '#/components/schemas/BatchOrderReference'
         sampleBarcode:
           title: sampleBarcode
           type: string
@@ -1798,7 +1377,6 @@ components:
       example:
         data:
           sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
-          patient: null
           service:
             data:
               price: 0.8008281904610115
@@ -1808,47 +1386,6 @@ components:
               - answers
             id: "123456789012345678901234"
           sampleCode: sampleCode
-          batchOrder:
-            data:
-              sampleCounter: 5.962133916683182
-              notes: notes
-              patientCounter: 5.637376656633329
-              batchCode: batchCode
-              orderCount: 1.4658129805029452
-              status: DRAFT
-              sendingInstitution:
-                data:
-                  address: address
-                  name: name
-                  batchOrderCounter: 6.027456183070403
-                id: "123456789012345678901234"
-              order:
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              - patient: null
-                service:
-                  data:
-                    price: 0.8008281904610115
-                    name: name
-                    answers:
-                    - answers
-                    - answers
-                  id: "123456789012345678901234"
-                orderCode: orderCode
-                sample: null
-                status: DRAFT
-              dateUpdated: dateUpdated
-            id: "123456789012345678901234"
           sampleType: Blood
           status: FOR RECEIVING
           sampleBarcode: sampleBarcode

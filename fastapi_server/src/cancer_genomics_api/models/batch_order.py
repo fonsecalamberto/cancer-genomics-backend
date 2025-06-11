@@ -23,6 +23,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from cancer_genomics_api.models.institute_reference import InstituteReference
+from cancer_genomics_api.models.patient_reference import PatientReference
 try:
     from typing import Self
 except ImportError:
@@ -36,12 +37,12 @@ class BatchOrder(BaseModel):
     status: Optional[StrictStr] = None
     sending_institution: Optional[InstituteReference] = Field(default=None, alias="sendingInstitution")
     order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
-    order: Optional[List[Order]] = None
     notes: Optional[StrictStr] = None
     date_updated: Optional[StrictStr] = Field(default=None, alias="dateUpdated")
     sample_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCounter")
     patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
-    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "order", "notes", "dateUpdated", "sampleCounter", "patientCounter"]
+    patients: Optional[List[PatientReference]] = None
+    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients"]
 
     @field_validator('status')
     def status_validate_enum(cls, value):
@@ -97,13 +98,13 @@ class BatchOrder(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of sending_institution
         if self.sending_institution:
             _dict['sendingInstitution'] = self.sending_institution.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in order (list)
+        # override the default output from pydantic by calling `to_dict()` of each item in patients (list)
         _items = []
-        if self.order:
-            for _item in self.order:
+        if self.patients:
+            for _item in self.patients:
                 if _item:
                     _items.append(_item.to_dict())
-            _dict['order'] = _items
+            _dict['patients'] = _items
         return _dict
 
     @classmethod
@@ -120,15 +121,12 @@ class BatchOrder(BaseModel):
             "status": obj.get("status"),
             "sendingInstitution": InstituteReference.from_dict(obj.get("sendingInstitution")) if obj.get("sendingInstitution") is not None else None,
             "orderCount": obj.get("orderCount"),
-            "order": [Order.from_dict(_item) for _item in obj.get("order")] if obj.get("order") is not None else None,
             "notes": obj.get("notes"),
             "dateUpdated": obj.get("dateUpdated"),
             "sampleCounter": obj.get("sampleCounter"),
-            "patientCounter": obj.get("patientCounter")
+            "patientCounter": obj.get("patientCounter"),
+            "patients": [PatientReference.from_dict(_item) for _item in obj.get("patients")] if obj.get("patients") is not None else None
         })
         return _obj
 
-from cancer_genomics_api.models.order import Order
-# TODO: Rewrite to not use raise_errors
-BatchOrder.model_rebuild(raise_errors=False)
 

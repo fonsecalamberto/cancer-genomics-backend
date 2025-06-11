@@ -23,6 +23,8 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cancer_genomics_api.models.order_status import OrderStatus
+from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.service_reference import ServiceReference
 try:
     from typing import Self
@@ -106,8 +108,4 @@ class Order(BaseModel):
         })
         return _obj
 
-from cancer_genomics_api.models.patient_reference import PatientReference
-from cancer_genomics_api.models.sample_reference import SampleReference
-# TODO: Rewrite to not use raise_errors
-Order.model_rebuild(raise_errors=False)
 

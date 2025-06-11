@@ -23,7 +23,7 @@ class SamplesApiImpl(BaseSamplesApi):
         Returns:
             A reference to the created sample
         """
-        batch_code = sample.batch_order.data.batch_code
+        batch_code = sample.patient.data.batch_order[0].data.batch_code
         sample_count = sample.batch_order.data.sample_counter
 
         new_sample = SampleDocument(**dict(

@@ -23,7 +23,6 @@ import json
 from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.sex import Sex
 try:
@@ -43,8 +42,7 @@ class NewPatient(BaseModel):
     birth_date: Optional[date] = Field(default=None, alias="birthDate")
     sex: Optional[Sex] = None
     samples: Optional[List[SampleReference]] = None
-    batch_order: Optional[List[BatchOrderReference]] = Field(default=None, alias="batchOrder")
-    __properties: ClassVar[List[str]] = ["patientCode", "firstName", "lastName", "middleName", "suffix", "birthDate", "sex", "samples", "batchOrder"]
+    __properties: ClassVar[List[str]] = ["patientCode", "firstName", "lastName", "middleName", "suffix", "birthDate", "sex", "samples"]
 
     model_config = {
         "populate_by_name": True,
@@ -90,13 +88,6 @@ class NewPatient(BaseModel):
                 if _item:
                     _items.append(_item.to_dict())
             _dict['samples'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in batch_order (list)
-        _items = []
-        if self.batch_order:
-            for _item in self.batch_order:
-                if _item:
-                    _items.append(_item.to_dict())
-            _dict['batchOrder'] = _items
         return _dict
 
     @classmethod
@@ -116,8 +107,7 @@ class NewPatient(BaseModel):
             "suffix": obj.get("suffix"),
             "birthDate": obj.get("birthDate"),
             "sex": obj.get("sex"),
-            "samples": [SampleReference.from_dict(_item) for _item in obj.get("samples")] if obj.get("samples") is not None else None,
-            "batchOrder": [BatchOrderReference.from_dict(_item) for _item in obj.get("batchOrder")] if obj.get("batchOrder") is not None else None
+            "samples": [SampleReference.from_dict(_item) for _item in obj.get("samples")] if obj.get("samples") is not None else None
         })
         return _obj
 

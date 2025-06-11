@@ -38,12 +38,10 @@ class Sample(BaseModel):
     sample_code: Optional[StrictStr] = Field(default=None, alias="sampleCode")
     status: Optional[SampleStatus] = None
     sample_type: Optional[SampleType] = Field(default=None, alias="sampleType")
-    patient: Optional[PatientReference] = None
     service: Optional[ServiceReference] = None
-    batch_order: Optional[BatchOrderReference] = Field(default=None, alias="batchOrder")
     sample_barcode: Optional[StrictStr] = Field(default=None, alias="sampleBarcode")
     sample_collection_date: Optional[datetime] = Field(default=None, alias="sampleCollectionDate")
-    __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "patient", "service", "batchOrder", "sampleBarcode", "sampleCollectionDate"]
+    __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "service", "sampleBarcode", "sampleCollectionDate"]
 
     model_config = {
         "populate_by_name": True,
@@ -82,15 +80,9 @@ class Sample(BaseModel):
             },
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of patient
-        if self.patient:
-            _dict['patient'] = self.patient.to_dict()
         # override the default output from pydantic by calling `to_dict()` of service
         if self.service:
             _dict['service'] = self.service.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of batch_order
-        if self.batch_order:
-            _dict['batchOrder'] = self.batch_order.to_dict()
         return _dict
 
     @classmethod
@@ -106,16 +98,10 @@ class Sample(BaseModel):
             "sampleCode": obj.get("sampleCode"),
             "status": obj.get("status"),
             "sampleType": obj.get("sampleType"),
-            "patient": PatientReference.from_dict(obj.get("patient")) if obj.get("patient") is not None else None,
             "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None,
-            "batchOrder": BatchOrderReference.from_dict(obj.get("batchOrder")) if obj.get("batchOrder") is not None else None,
             "sampleBarcode": obj.get("sampleBarcode"),
             "sampleCollectionDate": obj.get("sampleCollectionDate")
         })
         return _obj
 
-from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
-from cancer_genomics_api.models.patient_reference import PatientReference
-# TODO: Rewrite to not use raise_errors
-Sample.model_rebuild(raise_errors=False)
 
