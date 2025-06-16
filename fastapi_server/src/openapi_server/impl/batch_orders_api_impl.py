@@ -221,7 +221,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
         return sample_ref
 
-    async def get_samples_by_patient(self, batch_order_id: str, patient_id: str) -> List[SampleReference]:
+    async def get_patient_samples(self, batch_order_id: str, patient_id: str) -> List[Sample]:
         """
         Get all samples for a patient
         """
@@ -247,6 +247,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
         for sample_ref in samples:
             sample = await SampleDocument.get(sample_ref.id)
-            results.append(SampleReference(id=str(sample.id), data=sample.model_dump()))
+            if sample:
+                results.append(sample)
 
         return results
