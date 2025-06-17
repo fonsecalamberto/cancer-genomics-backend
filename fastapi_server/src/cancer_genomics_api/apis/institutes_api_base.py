@@ -26,8 +26,8 @@ class BaseInstitutesApi:
     async def get_institute_by_id(
         self,
         id: Annotated[StrictStr, Field(description="Institute ID")],
-    ) -> List[Institute]:
-        """Retrieve a list of all registered institutes"""
+    ) -> Institute:
+        """Retrieve an institute by its ID"""
         ...
 
 

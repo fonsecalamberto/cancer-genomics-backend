@@ -657,7 +657,7 @@ paths:
       - Institutes
   /institutes/{id}:
     get:
-      description: Retrieve a list of all registered institutes
+      description: Retrieve an institute by its ID
       operationId: get-institute-by-id
       parameters:
       - description: Institute ID
@@ -674,9 +674,7 @@ paths:
           content:
             application/json:
               schema:
-                items:
-                  $ref: '#/components/schemas/Institute'
-                type: array
+                $ref: '#/components/schemas/Institute'
           description: Successful operation
       summary: Get all institutes
       tags:

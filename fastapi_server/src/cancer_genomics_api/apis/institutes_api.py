@@ -58,7 +58,7 @@ async def create_institute(
 @router.get(
     "/institutes/{id}",
     responses={
-        200: {"model": List[Institute], "description": "Successful operation"},
+        200: {"model": Institute, "description": "Successful operation"},
     },
     tags=["Institutes"],
     summary="Get all institutes",
@@ -66,8 +66,8 @@ async def create_institute(
 )
 async def get_institute_by_id(
     id: Annotated[StrictStr, Field(description="Institute ID")] = Path(..., description="Institute ID"),
-) -> List[Institute]:
-    """Retrieve a list of all registered institutes"""
+) -> Institute:
+    """Retrieve an institute by its ID"""
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseInstitutesApi.subclasses[0]().get_institute_by_id(id)
