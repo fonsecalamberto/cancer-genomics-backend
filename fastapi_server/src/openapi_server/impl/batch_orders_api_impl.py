@@ -76,8 +76,25 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
         # Get institute code from batch order
         insti = batch_order.sending_institution
-        insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
 
+        if insti is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Institution not found"
+            )
+        elif insti.data is None:
+            # Fetch institution using insti.id
+            data = await InstituteDocument.get(insti.id)
+            if data is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Institution not found"
+                )
+            else:
+                insti_code = ''.join(s[0].upper() for s in data.name.split(' '))
+        else:
+            insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
+        
         # Create new patient
         new_patient = PatientDocument(**dict(
             patient.__dict__,
