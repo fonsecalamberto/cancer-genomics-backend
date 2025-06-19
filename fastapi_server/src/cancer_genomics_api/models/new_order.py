@@ -22,6 +22,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.order_status import OrderStatus
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.sample_reference import SampleReference
@@ -40,7 +41,8 @@ class NewOrder(BaseModel):
     patient: Optional[PatientReference] = None
     status: Optional[OrderStatus] = None
     service: Optional[ServiceReference] = None
-    __properties: ClassVar[List[str]] = ["orderCode", "sample", "patient", "status", "service"]
+    batch_order: Optional[BatchOrderReference] = Field(default=None, alias="batchOrder")
+    __properties: ClassVar[List[str]] = ["orderCode", "sample", "patient", "status", "service", "batchOrder"]
 
     model_config = {
         "populate_by_name": True,
@@ -88,6 +90,9 @@ class NewOrder(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of service
         if self.service:
             _dict['service'] = self.service.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of batch_order
+        if self.batch_order:
+            _dict['batchOrder'] = self.batch_order.to_dict()
         return _dict
 
     @classmethod
@@ -104,7 +109,8 @@ class NewOrder(BaseModel):
             "sample": SampleReference.from_dict(obj.get("sample")) if obj.get("sample") is not None else None,
             "patient": PatientReference.from_dict(obj.get("patient")) if obj.get("patient") is not None else None,
             "status": obj.get("status"),
-            "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None
+            "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None,
+            "batchOrder": BatchOrderReference.from_dict(obj.get("batchOrder")) if obj.get("batchOrder") is not None else None
         })
         return _obj
 
