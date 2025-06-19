@@ -2,8 +2,7 @@ FROM python:3.8 AS builder
 
 WORKDIR /usr/src/app
 
-
-@@ -9,13 +9,12 @@ RUN pip install --upgrade pip
+RUN pip install --upgrade pip
 
 COPY . .
 RUN pip install --no-cache-dir .
@@ -18,8 +17,8 @@ COPY --from=builder /usr/src/app/.env.test /tmp/.env
 ENV PATH=/venv/bin:$PATH
 
 # install test dependencies
+RUN pip install pytest
 
-@@ -24,7 +23,8 @@ RUN pip install pytest
 # run tests
 RUN pytest tests
 

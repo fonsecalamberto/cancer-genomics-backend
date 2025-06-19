@@ -26,6 +26,16 @@ services:
       - 8081
     networks:
       - cancer-genomics-net
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.5
+    command: start-dev
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+    ports:
+      - "8888:8080"
+    networks:
+      - cancer-genomics-net
   fastapi-server:
     build:
       context: ./fastapi_server
@@ -38,6 +48,7 @@ services:
     depends_on:
       - cancer-genomics-db
       - cancer-genomics-mongo-express
+      - keycloak
     networks:
       - cancer-genomics-net
 
