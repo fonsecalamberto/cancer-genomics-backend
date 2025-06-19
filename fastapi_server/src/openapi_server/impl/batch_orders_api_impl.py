@@ -34,6 +34,26 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         institute = await InstituteDocument.get(batch_order.sending_institution.id)
         batch_number = institute.batch_order_counter or 0
 
+        insti = batch_order.sending_institution
+
+        if insti is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Institution not found"
+            )
+        elif insti.data is None:
+            # Fetch institution using insti.id
+            data = await InstituteDocument.get(insti.id)
+            if data is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Institution not found"
+                )
+            else:
+                insti_code = ''.join(s[0].upper() for s in data.name.split(' '))
+        else:
+            insti_code = ''.join(s[0].upper() for s in insti.data.name.split(' '))
+
         # clean batch_order.sending_institution.data
         batch_order.sending_institution.data = None
 
@@ -42,7 +62,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             batch_order.__dict__,
             patients=[],
             patient_counter=0,
-            batchCode=f'PGC-{batch_number:05X}',
+            batchCode=f'{insti_code}-BOID-{batch_number:05X}',
             status="DRAFT",
             orderCount=0,
             dateUpdated=datetime.now().isoformat()
@@ -137,6 +157,31 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
     
     async def get_batch_orders(self) -> List[BatchOrderReference]:
         result = await BatchOrderDocument.aggregate([
+            {
+                '$lookup': {
+                    'from': 'institutes',
+                    'let': { 'inst_id_str': '$sendingInstitution.id' },
+                    'pipeline': [
+                        { '$match':
+                            { '$expr':
+                                { '$eq': [ { '$toString': '$_id' }, '$$inst_id_str' ] }
+                            }
+                        }
+                    ],
+                    'as': 'sendingInstitutionData'
+                }
+            },
+            {
+                '$unwind': {
+                    'path': '$sendingInstitutionData',
+                    'preserveNullAndEmptyArrays': True
+                }
+            },
+            {
+                '$set': {
+                    'sendingInstitution.data': '$sendingInstitutionData'
+                }
+            },
             {
                 "$project": {
                     "id": { "$toString": "$_id" },
