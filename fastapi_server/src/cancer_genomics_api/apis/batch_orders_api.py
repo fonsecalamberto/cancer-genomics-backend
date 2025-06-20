@@ -191,6 +191,24 @@ async def replace_batch_order(
     return await BaseBatchOrdersApi.subclasses[0]().replace_batch_order(batch_order)
 
 
+@router.post(
+    "/batchOrders/{id}/submit",
+    responses={
+        200: {"model": BatchOrderReference, "description": "OK"},
+    },
+    tags=["Batch Orders"],
+    summary="Submit a batch order",
+    response_model_by_alias=True,
+)
+async def submit_batch_order(
+    id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+) -> BatchOrderReference:
+    """Submit a batch order"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().submit_batch_order(id)
+
+
 @router.patch(
     "/batchOrders/{id}",
     responses={

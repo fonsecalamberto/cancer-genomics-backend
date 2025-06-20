@@ -88,6 +88,14 @@ class BaseBatchOrdersApi:
         ...
 
 
+    async def submit_batch_order(
+        self,
+        id: Annotated[StrictStr, Field(description="Batch Order ID")],
+    ) -> BatchOrderReference:
+        """Submit a batch order"""
+        ...
+
+
     async def update_batch_order_status(
         self,
         id: Annotated[StrictStr, Field(description="Batch Order ID")],

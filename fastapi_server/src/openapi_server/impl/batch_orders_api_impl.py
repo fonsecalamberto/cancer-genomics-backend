@@ -13,7 +13,7 @@ from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.update_batch_order_status_request import UpdateBatchOrderStatusRequest
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
-from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, PatientDocument, SampleDocument
+from openapi_server.impl.odm_models import BatchOrderDocument, InstituteDocument, PatientDocument, SampleDocument, OrderDocument
 
 class BatchOrdersApiImpl(BaseBatchOrdersApi):
     """
@@ -229,6 +229,61 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         # Update the status
         batch.status = update_batch_order_status_request.status
         updated_batch = await batch.save()
+
+        # Create and return reference
+        batch_ref = BatchOrderReference(
+            id=str(updated_batch.id),
+            data=updated_batch.model_dump()
+        )
+        
+        return batch_ref
+
+    async def submit_batch_order(self, id: str) -> BatchOrderReference:
+        """
+        Submit a batch order
+        """
+        # Get the batch order document
+        batch_order = await BatchOrderDocument.get(id)
+        if not batch_order:
+            raise HTTPException(status_code=404, detail=f"Batch order with id {id} not found")
+
+
+        # Create one order for each patient in the batch
+        if batch_order.patients is None:
+            raise HTTPException(status_code=400, detail="Batch order has no patients")
+        else:
+            print("Creating orders for patients:", batch_order.patients)
+            # Check if all patients have at least one sample
+            for patient_ref in batch_order.patients:
+                patient = await PatientDocument.get(patient_ref.id)
+                if not patient or not patient.samples:
+                    raise HTTPException(status_code=400, detail=f"Patient {patient_ref.id} has no samples")
+
+            for patient_ref in batch_order.patients:
+                patient = await PatientDocument.get(patient_ref.id)
+                print("Patient:", patient)
+                if patient and patient.samples:
+                    print("Patient samples:", patient.samples)
+                    # Get the first sample to generate order code and get service
+                    first_sample_doc = await SampleDocument.get(patient.samples[0].id)
+                    
+                    if first_sample_doc and first_sample_doc.sample_code:
+                        order_code = first_sample_doc.sample_code[:-5] + 'O' + first_sample_doc.sample_code[-4:]
+                        
+                        new_order = OrderDocument(
+                            orderCode=order_code,
+                            sample=patient.samples,
+                            patient=patient_ref,
+                            service=first_sample_doc.service,
+                            status="DRAFT",
+                            batchOrder=BatchOrderReference(id=id)
+                        )
+                        await new_order.save()
+                        print("Order created:", new_order)
+
+        # Update the status of the batch order
+        batch_order.status = "ORDERED"
+        updated_batch = await batch_order.save()
 
         # Create and return reference
         batch_ref = BatchOrderReference(

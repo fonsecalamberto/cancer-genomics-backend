@@ -185,6 +185,29 @@ paths:
       summary: Update the status of a specific batch order
       tags:
       - Batch Orders
+  /batchOrders/{id}/submit:
+    post:
+      description: Submit a batch order
+      operationId: submit-batch-order
+      parameters:
+      - description: Batch Order ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOrderReference'
+          description: OK
+      summary: Submit a batch order
+      tags:
+      - Batch Orders
   /batchOrders:
     get:
       description: Gets all orders visible to user
@@ -761,7 +784,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -778,7 +801,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -805,7 +828,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -822,7 +845,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -916,7 +939,7 @@ components:
               birthDate: 2000-01-23
               samples:
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -933,7 +956,7 @@ components:
                   sampleBarcode: sampleBarcode
                 id: "123456789012345678901234"
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -960,7 +983,7 @@ components:
               birthDate: 2000-01-23
               samples:
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -977,7 +1000,7 @@ components:
                   sampleBarcode: sampleBarcode
                 id: "123456789012345678901234"
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -1080,7 +1103,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1097,7 +1120,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1123,10 +1146,132 @@ components:
             - questions
             - questions
           id: "123456789012345678901234"
-        orderCode: orderCode
-        sample:
+        batchOrder:
           data:
-            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+            sampleCounter: 1.4658129805029452
+            notes: notes
+            patientCounter: 5.962133916683182
+            batchCode: batchCode
+            patients:
+            - data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                patientCode: patientCode
+              id: "123456789012345678901234"
+            - data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                patientCode: patientCode
+              id: "123456789012345678901234"
+            orderCount: 6.027456183070403
+            status: DRAFT
+            sendingInstitution:
+              data:
+                address: address
+                name: name
+                batchOrderCounter: 0.8008281904610115
+              id: "123456789012345678901234"
+            dateUpdated: dateUpdated
+          id: "123456789012345678901234"
+        orderCode: orderCode
+        samples:
+        - data:
+            sampleCollectionDate: sampleCollectionDate
+            service:
+              data:
+                price: 0.8008281904610115
+                name: name
+                questions:
+                - questions
+                - questions
+              id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
+            sampleCode: sampleCode
+            sampleType: Blood
+            status: FOR RECEIVING
+            sampleBarcode: sampleBarcode
+          id: "123456789012345678901234"
+        - data:
+            sampleCollectionDate: sampleCollectionDate
             service:
               data:
                 price: 0.8008281904610115
@@ -1149,14 +1294,19 @@ components:
           type: string
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####
-        sample:
-          $ref: '#/components/schemas/SampleReference'
+        samples:
+          items:
+            $ref: '#/components/schemas/SampleReference'
+          title: samples
+          type: array
         patient:
           $ref: '#/components/schemas/PatientReference'
         status:
           $ref: '#/components/schemas/OrderStatus'
         service:
           $ref: '#/components/schemas/ServiceReference'
+        batchOrder:
+          $ref: '#/components/schemas/BatchOrderReference'
       title: Order
     OrderReference:
       example:
@@ -1171,7 +1321,7 @@ components:
               birthDate: 2000-01-23
               samples:
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -1188,7 +1338,7 @@ components:
                   sampleBarcode: sampleBarcode
                 id: "123456789012345678901234"
               - data:
-                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                  sampleCollectionDate: sampleCollectionDate
                   service:
                     data:
                       price: 0.8008281904610115
@@ -1214,10 +1364,132 @@ components:
               - questions
               - questions
             id: "123456789012345678901234"
-          orderCode: orderCode
-          sample:
+          batchOrder:
             data:
-              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+              sampleCounter: 1.4658129805029452
+              notes: notes
+              patientCounter: 5.962133916683182
+              batchCode: batchCode
+              patients:
+              - data:
+                  firstName: firstName
+                  lastName: lastName
+                  sex: Male
+                  middleName: middleName
+                  suffix: suffix
+                  birthDate: 2000-01-23
+                  samples:
+                  - data:
+                      sampleCollectionDate: sampleCollectionDate
+                      service:
+                        data:
+                          price: 0.8008281904610115
+                          name: name
+                          questions:
+                          - questions
+                          - questions
+                        id: "123456789012345678901234"
+                      service_answers:
+                        key: service_answers
+                      sampleCode: sampleCode
+                      sampleType: Blood
+                      status: FOR RECEIVING
+                      sampleBarcode: sampleBarcode
+                    id: "123456789012345678901234"
+                  - data:
+                      sampleCollectionDate: sampleCollectionDate
+                      service:
+                        data:
+                          price: 0.8008281904610115
+                          name: name
+                          questions:
+                          - questions
+                          - questions
+                        id: "123456789012345678901234"
+                      service_answers:
+                        key: service_answers
+                      sampleCode: sampleCode
+                      sampleType: Blood
+                      status: FOR RECEIVING
+                      sampleBarcode: sampleBarcode
+                    id: "123456789012345678901234"
+                  patientCode: patientCode
+                id: "123456789012345678901234"
+              - data:
+                  firstName: firstName
+                  lastName: lastName
+                  sex: Male
+                  middleName: middleName
+                  suffix: suffix
+                  birthDate: 2000-01-23
+                  samples:
+                  - data:
+                      sampleCollectionDate: sampleCollectionDate
+                      service:
+                        data:
+                          price: 0.8008281904610115
+                          name: name
+                          questions:
+                          - questions
+                          - questions
+                        id: "123456789012345678901234"
+                      service_answers:
+                        key: service_answers
+                      sampleCode: sampleCode
+                      sampleType: Blood
+                      status: FOR RECEIVING
+                      sampleBarcode: sampleBarcode
+                    id: "123456789012345678901234"
+                  - data:
+                      sampleCollectionDate: sampleCollectionDate
+                      service:
+                        data:
+                          price: 0.8008281904610115
+                          name: name
+                          questions:
+                          - questions
+                          - questions
+                        id: "123456789012345678901234"
+                      service_answers:
+                        key: service_answers
+                      sampleCode: sampleCode
+                      sampleType: Blood
+                      status: FOR RECEIVING
+                      sampleBarcode: sampleBarcode
+                    id: "123456789012345678901234"
+                  patientCode: patientCode
+                id: "123456789012345678901234"
+              orderCount: 6.027456183070403
+              status: DRAFT
+              sendingInstitution:
+                data:
+                  address: address
+                  name: name
+                  batchOrderCounter: 0.8008281904610115
+                id: "123456789012345678901234"
+              dateUpdated: dateUpdated
+            id: "123456789012345678901234"
+          orderCode: orderCode
+          samples:
+          - data:
+              sampleCollectionDate: sampleCollectionDate
+              service:
+                data:
+                  price: 0.8008281904610115
+                  name: name
+                  questions:
+                  - questions
+                  - questions
+                id: "123456789012345678901234"
+              service_answers:
+                key: service_answers
+              sampleCode: sampleCode
+              sampleType: Blood
+              status: FOR RECEIVING
+              sampleBarcode: sampleBarcode
+            id: "123456789012345678901234"
+          - data:
+              sampleCollectionDate: sampleCollectionDate
               service:
                 data:
                   price: 0.8008281904610115
@@ -1263,7 +1535,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1280,7 +1552,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+                sampleCollectionDate: sampleCollectionDate
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1306,10 +1578,132 @@ components:
             - questions
             - questions
           id: "123456789012345678901234"
-        orderCode: orderCode
-        sample:
+        batchOrder:
           data:
-            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+            sampleCounter: 1.4658129805029452
+            notes: notes
+            patientCounter: 5.962133916683182
+            batchCode: batchCode
+            patients:
+            - data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                patientCode: patientCode
+              id: "123456789012345678901234"
+            - data:
+                firstName: firstName
+                lastName: lastName
+                sex: Male
+                middleName: middleName
+                suffix: suffix
+                birthDate: 2000-01-23
+                samples:
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                - data:
+                    sampleCollectionDate: sampleCollectionDate
+                    service:
+                      data:
+                        price: 0.8008281904610115
+                        name: name
+                        questions:
+                        - questions
+                        - questions
+                      id: "123456789012345678901234"
+                    service_answers:
+                      key: service_answers
+                    sampleCode: sampleCode
+                    sampleType: Blood
+                    status: FOR RECEIVING
+                    sampleBarcode: sampleBarcode
+                  id: "123456789012345678901234"
+                patientCode: patientCode
+              id: "123456789012345678901234"
+            orderCount: 6.027456183070403
+            status: DRAFT
+            sendingInstitution:
+              data:
+                address: address
+                name: name
+                batchOrderCounter: 0.8008281904610115
+              id: "123456789012345678901234"
+            dateUpdated: dateUpdated
+          id: "123456789012345678901234"
+        orderCode: orderCode
+        samples:
+        - data:
+            sampleCollectionDate: sampleCollectionDate
+            service:
+              data:
+                price: 0.8008281904610115
+                name: name
+                questions:
+                - questions
+                - questions
+              id: "123456789012345678901234"
+            service_answers:
+              key: service_answers
+            sampleCode: sampleCode
+            sampleType: Blood
+            status: FOR RECEIVING
+            sampleBarcode: sampleBarcode
+          id: "123456789012345678901234"
+        - data:
+            sampleCollectionDate: sampleCollectionDate
             service:
               data:
                 price: 0.8008281904610115
@@ -1337,7 +1731,7 @@ components:
         birthDate: 2000-01-23
         samples:
         - data:
-            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+            sampleCollectionDate: sampleCollectionDate
             service:
               data:
                 price: 0.8008281904610115
@@ -1354,7 +1748,7 @@ components:
             sampleBarcode: sampleBarcode
           id: "123456789012345678901234"
         - data:
-            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+            sampleCollectionDate: sampleCollectionDate
             service:
               data:
                 price: 0.8008281904610115
@@ -1416,7 +1810,7 @@ components:
           birthDate: 2000-01-23
           samples:
           - data:
-              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+              sampleCollectionDate: sampleCollectionDate
               service:
                 data:
                   price: 0.8008281904610115
@@ -1433,7 +1827,7 @@ components:
               sampleBarcode: sampleBarcode
             id: "123456789012345678901234"
           - data:
-              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+              sampleCollectionDate: sampleCollectionDate
               service:
                 data:
                   price: 0.8008281904610115
@@ -1473,7 +1867,7 @@ components:
       - lastName
     Sample:
       example:
-        sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+        sampleCollectionDate: sampleCollectionDate
         service:
           data:
             price: 0.8008281904610115
@@ -1510,14 +1904,14 @@ components:
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####-###
         sampleCollectionDate:
-          format: date-time
+          readOnly: true
           title: sampleCollectionDate
           type: string
       title: Sample
     SampleReference:
       example:
         data:
-          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
+          sampleCollectionDate: sampleCollectionDate
           service:
             data:
               price: 0.8008281904610115

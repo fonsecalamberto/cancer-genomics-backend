@@ -37,12 +37,12 @@ class NewOrder(BaseModel):
     NewOrder
     """ # noqa: E501
     order_code: Optional[StrictStr] = Field(default=None, alias="orderCode")
-    sample: Optional[SampleReference] = None
+    samples: Optional[List[SampleReference]] = None
     patient: Optional[PatientReference] = None
     status: Optional[OrderStatus] = None
     service: Optional[ServiceReference] = None
     batch_order: Optional[BatchOrderReference] = Field(default=None, alias="batchOrder")
-    __properties: ClassVar[List[str]] = ["orderCode", "sample", "patient", "status", "service", "batchOrder"]
+    __properties: ClassVar[List[str]] = ["orderCode", "samples", "patient", "status", "service", "batchOrder"]
 
     model_config = {
         "populate_by_name": True,
@@ -81,9 +81,13 @@ class NewOrder(BaseModel):
             },
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of sample
-        if self.sample:
-            _dict['sample'] = self.sample.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in samples (list)
+        _items = []
+        if self.samples:
+            for _item in self.samples:
+                if _item:
+                    _items.append(_item.to_dict())
+            _dict['samples'] = _items
         # override the default output from pydantic by calling `to_dict()` of patient
         if self.patient:
             _dict['patient'] = self.patient.to_dict()
@@ -106,7 +110,7 @@ class NewOrder(BaseModel):
 
         _obj = cls.model_validate({
             "orderCode": obj.get("orderCode"),
-            "sample": SampleReference.from_dict(obj.get("sample")) if obj.get("sample") is not None else None,
+            "samples": [SampleReference.from_dict(_item) for _item in obj.get("samples")] if obj.get("samples") is not None else None,
             "patient": PatientReference.from_dict(obj.get("patient")) if obj.get("patient") is not None else None,
             "status": obj.get("status"),
             "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None,
