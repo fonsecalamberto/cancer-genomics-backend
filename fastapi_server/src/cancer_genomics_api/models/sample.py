@@ -20,7 +20,6 @@ import json
 
 
 
-from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cancer_genomics_api.models.sample_status import SampleStatus
@@ -41,7 +40,7 @@ class Sample(BaseModel):
     service: Optional[ServiceReference] = None
     service_answers: Optional[Dict[str, StrictStr]] = None
     sample_barcode: Optional[StrictStr] = Field(default=None, alias="sampleBarcode")
-    sample_collection_date: Optional[datetime] = Field(default=None, alias="sampleCollectionDate")
+    sample_collection_date: Optional[StrictStr] = Field(default=None, alias="sampleCollectionDate")
     __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "service", "service_answers", "sampleBarcode", "sampleCollectionDate"]
 
     model_config = {
@@ -74,10 +73,12 @@ class Sample(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
+        * OpenAPI `readOnly` fields are excluded.
         """
         _dict = self.model_dump(
             by_alias=True,
             exclude={
+                "sample_collection_date",
             },
             exclude_none=True,
         )
