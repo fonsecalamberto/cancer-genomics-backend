@@ -44,3 +44,5 @@ bundle.yaml
 
 # OpenAPI Generator
 .openapi-generator/ 
+fastapi_server/openapi.yaml.bak
+breaking_changes.txt

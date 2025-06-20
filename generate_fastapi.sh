@@ -11,78 +11,115 @@ OUTPUT_DIR=${1:-"fastapi_server"}
 echo "=== Cancer Genomics API FastAPI Generator ==="
 echo
 
-# Step 1: Create .openapi-generator-ignore file to preserve custom files
-echo "Step 1: Creating .openapi-generator-ignore file..."
-# This file tells OpenAPI Generator to not overwrite certain files.
-mkdir -p $OUTPUT_DIR
-cat > $OUTPUT_DIR/.openapi-generator-ignore << EOL
-# Keep custom main application file
-src/cancer_genomics_api/main.py
-
-# Keep custom Dockerfile
-Dockerfile
-
-# Keep custom dependencies
-requirements.txt
-
-# Keep custom docker-compose
-docker-compose.yml
-docker-compose.yaml
-EOL
-echo "✓ .openapi-generator-ignore created in $OUTPUT_DIR"
-echo
-
-# Step 2: Bundle the OpenAPI specification
-echo "Step 2: Bundling OpenAPI specification..."
+# Step 1: Bundle OpenAPI specification and check for differences
+echo "Step 1: Bundling OpenAPI specification and checking for differences..."
 if ! command -v redocly &> /dev/null; then
     echo "Redocly CLI not found. Installing..."
     npm install -g @redocly/cli
 fi
-redocly bundle openapi/openapi.yaml -o bundle.yaml
-echo "✓ Bundle created: bundle.yaml"
+
+# Define paths for the spec files
+EXISTING_SPEC="$OUTPUT_DIR/openapi.yaml"
+BACKUP_SPEC="$OUTPUT_DIR/openapi.yaml.bak"
+
+# Backup the existing spec file if it exists
+if [ -f "$EXISTING_SPEC" ]; then
+    echo "Backing up existing spec to $BACKUP_SPEC..."
+    mv "$EXISTING_SPEC" "$BACKUP_SPEC"
+    echo "✓ Backup complete."
+fi
+
+# Bundle the new spec
+echo "Bundling new spec from openapi/openapi.yaml..."
+redocly bundle openapi/openapi.yaml -o "$EXISTING_SPEC"
+echo "✓ New spec bundled to $EXISTING_SPEC"
 echo
 
-# Step 3: Generate FastAPI code
-echo "Step 3: Generating FastAPI code..."
+# remove breaking_changes.txt if it exists
+if [ -f "breaking_changes.txt" ]; then
+    rm breaking_changes.txt
+fi
+
+# Check for breaking changes and set a flag
+BREAKING_CHANGES_FOUND=false
+if [ -f "$BACKUP_SPEC" ]; then
+    echo "Comparing new spec with backup for breaking changes..."
+    if ! command -v oasdiff &> /dev/null; then
+        echo "WARNING: oasdiff not found. Skipping API breaking change check."
+    else
+        # --- Debugging Step ---
+        echo "Showing differences between old and new spec files..."
+        diff "$BACKUP_SPEC" "$EXISTING_SPEC" > spec_diff.log || true
+        if [ -s spec_diff.log ]; then
+            echo "Differences found. See spec_diff.log for details."
+            cat spec_diff.log
+        else
+            echo "No textual differences found between spec files."
+            rm spec_diff.log
+        fi
+        echo "----------------------"
+        # --- End Debugging Step ---
+        
+        # Use --fail-on ERR to exit with a non-zero status code if ERR-level changes are found.
+        # The output, which contains the list of breaking changes, is redirected to breaking_changes.txt.
+        echo "Running: oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on ERR"
+        if oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on ERR > breaking_changes.txt; then
+            echo "✅ No breaking changes detected."
+            rm breaking_changes.txt # Cleanup empty file.
+        else
+            echo "❗ Breaking changes detected. See breaking_changes.txt for details."
+            BREAKING_CHANGES_FOUND=true
+            echo "--- Breaking Changes Found ---"
+            echo "Check breaking_changes.txt for details."
+            echo "------------------------------"
+            echo
+        fi
+    fi
+fi
+echo
+
+# Step 2: Generate FastAPI code
+echo "Step 2: Generating FastAPI code..."
 if ! command -v openapi-generator-cli &> /dev/null; then
     echo "OpenAPI Generator not found. Installing..."
     npm install -g @openapitools/openapi-generator-cli
 fi
 openapi-generator-cli generate \
-    -i bundle.yaml \
+    -i "$OUTPUT_DIR/openapi.yaml" \
     -g python-fastapi \
     -o $OUTPUT_DIR \
     --additional-properties=packageName=cancer_genomics_api
 echo "✓ FastAPI code generated in $OUTPUT_DIR"
 echo
 
-# Step 4: Create implementation directories if they don't exist
-echo "Step 4: Setting up implementation directory..."
+# Step 3: Create implementation directories if they don't exist
+echo "Step 3: Setting up implementation directory..."
 mkdir -p $OUTPUT_DIR/src/openapi_server/impl
 touch $OUTPUT_DIR/src/openapi_server/impl/__init__.py
 echo "✓ Implementation directory created"
 echo
 
-# Step 5: Generate a new migration file
-echo "Step 5: Generating new migration file..."
-cd $OUTPUT_DIR
+# Step 4: Generate a new migration file only if breaking changes were detected
+if [ "$BREAKING_CHANGES_FOUND" = true ]; then
+    echo "Step 4: Generating new migration file..."
+    cd $OUTPUT_DIR
 
-if ! command -v beanie &> /dev/null; then
-    echo "WARNING: beanie-migrations is not found. Skipping migration generation."
-    echo "You may need to install it: pip install beanie"
-else
-    MIGRATION_NAME="autogenerated_migration"
-    # Create a dummy migration to get a timestamped file. Beanie needs to be run where the migrations folder is.
-    beanie new-migration -n $MIGRATION_NAME -p migrations
+    if ! command -v beanie &> /dev/null; then
+        echo "WARNING: beanie-migrations is not found. Skipping migration generation."
+        echo "You may need to install it: pip install beanie"
+    else
+        MIGRATION_NAME="autogenerated_migration"
+        # Create a dummy migration to get a timestamped file. Beanie needs to be run where the migrations folder is.
+        beanie new-migration -n $MIGRATION_NAME -p migrations
 
-    # Find the latest migration file created
-    LATEST_MIGRATION=$(ls -t migrations/*_${MIGRATION_NAME}.py | head -n 1)
+        # Find the latest migration file created
+        LATEST_MIGRATION=$(ls -t migrations/*_${MIGRATION_NAME}.py | head -n 1)
 
-    if [ -f "$LATEST_MIGRATION" ]; then
-        echo "✓ New migration file created: $LATEST_MIGRATION"
-        echo "Populating with template..."
-        # Overwrite it with our detailed template
-        cat > $LATEST_MIGRATION << EOL
+        if [ -f "$LATEST_MIGRATION" ]; then
+            echo "✓ New migration file created: $LATEST_MIGRATION"
+            echo "Populating with template..."
+            # Overwrite it with our detailed template
+            cat > $LATEST_MIGRATION << EOL
 from beanie import free_fall_migration, Document
 from pydantic import BaseModel
 
@@ -163,16 +200,19 @@ class Backward:
         print(f"Migration 'backward' not implemented. Please edit {__file__}.")
         pass
 EOL
-        echo "✓ Migration file populated with template."
-    else
-        echo "WARNING: Could not find the new migration file. Skipping population."
+            echo "✓ Migration file populated with template."
+        else
+            echo "WARNING: Could not find the new migration file. Skipping population."
+        fi
     fi
-fi
 
-cd ..
+    cd ..
+else
+    echo "Step 4: Skipping migration generation (no breaking changes detected)."
+fi
 echo
 
-# Step 6: Print usage instructions
+# Step 5: Print usage instructions
 echo "=== Setup Complete ==="
 echo
 echo "To run the server:"
