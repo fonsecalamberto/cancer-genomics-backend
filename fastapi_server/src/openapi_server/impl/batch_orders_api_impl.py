@@ -261,9 +261,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
             for patient_ref in batch_order.patients:
                 patient = await PatientDocument.get(patient_ref.id)
-                print("Patient:", patient)
                 if patient and patient.samples:
-                    print("Patient samples:", patient.samples)
                     # Get the first sample to generate order code and get service
                     first_sample_doc = await SampleDocument.get(patient.samples[0].id)
                     
@@ -279,7 +277,6 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
                             batchOrder=BatchOrderReference(id=id)
                         )
                         await new_order.save()
-                        print("Order created:", new_order)
 
         # Update the status of the batch order
         batch_order.status = "ORDERED"
