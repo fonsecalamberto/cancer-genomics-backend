@@ -18,6 +18,8 @@ import re  # noqa: F401
 import json
 
 
+
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cancer_genomics_api.models.sample_status import SampleStatus
@@ -38,7 +40,7 @@ class Sample(BaseModel):
     service: Optional[ServiceReference] = None
     service_answers: Optional[Dict[str, StrictStr]] = None
     sample_barcode: Optional[StrictStr] = Field(default=None, alias="sampleBarcode")
-    sample_collection_date: Optional[StrictStr] = Field(default=None, read_only=True, alias="sampleCollectionDate")
+    sample_collection_date: Optional[StrictStr] = Field(default=None, alias="sampleCollectionDate")
     __properties: ClassVar[List[str]] = ["sampleCode", "status", "sampleType", "service", "service_answers", "sampleBarcode", "sampleCollectionDate"]
 
     model_config = {
