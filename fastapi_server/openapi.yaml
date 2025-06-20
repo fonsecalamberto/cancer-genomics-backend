@@ -764,7 +764,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -781,7 +781,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -808,7 +808,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -825,7 +825,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -919,7 +919,7 @@ components:
               birthDate: 2000-01-23
               samples:
               - data:
-                  sampleCollectionDate: sampleCollectionDate
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                   service:
                     data:
                       price: 0.8008281904610115
@@ -936,7 +936,7 @@ components:
                   sampleBarcode: sampleBarcode
                 id: "123456789012345678901234"
               - data:
-                  sampleCollectionDate: sampleCollectionDate
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                   service:
                     data:
                       price: 0.8008281904610115
@@ -963,7 +963,7 @@ components:
               birthDate: 2000-01-23
               samples:
               - data:
-                  sampleCollectionDate: sampleCollectionDate
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                   service:
                     data:
                       price: 0.8008281904610115
@@ -980,7 +980,7 @@ components:
                   sampleBarcode: sampleBarcode
                 id: "123456789012345678901234"
               - data:
-                  sampleCollectionDate: sampleCollectionDate
+                  sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                   service:
                     data:
                       price: 0.8008281904610115
@@ -1083,7 +1083,7 @@ components:
             birthDate: 2000-01-23
             samples:
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1100,7 +1100,7 @@ components:
                 sampleBarcode: sampleBarcode
               id: "123456789012345678901234"
             - data:
-                sampleCollectionDate: sampleCollectionDate
+                sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                 service:
                   data:
                     price: 0.8008281904610115
@@ -1142,7 +1142,7 @@ components:
                 birthDate: 2000-01-23
                 samples:
                 - data:
-                    sampleCollectionDate: sampleCollectionDate
+                    sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                     service:
                       data:
                         price: 0.8008281904610115
@@ -1159,7 +1159,7 @@ components:
                     sampleBarcode: sampleBarcode
                   id: "123456789012345678901234"
                 - data:
-                    sampleCollectionDate: sampleCollectionDate
+                    sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                     service:
                       data:
                         price: 0.8008281904610115
@@ -1186,7 +1186,7 @@ components:
                 birthDate: 2000-01-23
                 samples:
                 - data:
-                    sampleCollectionDate: sampleCollectionDate
+                    sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                     service:
                       data:
                         price: 0.8008281904610115
@@ -1203,7 +1203,7 @@ components:
                     sampleBarcode: sampleBarcode
                   id: "123456789012345678901234"
                 - data:
-                    sampleCollectionDate: sampleCollectionDate
+                    sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
                     service:
                       data:
                         price: 0.8008281904610115
@@ -1234,7 +1234,7 @@ components:
         orderCode: orderCode
         samples:
         - data:
-            sampleCollectionDate: sampleCollectionDate
+            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
             service:
               data:
                 price: 0.8008281904610115
@@ -1251,7 +1251,7 @@ components:
             sampleBarcode: sampleBarcode
           id: "123456789012345678901234"
         - data:
-            sampleCollectionDate: sampleCollectionDate
+            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
             service:
               data:
                 price: 0.8008281904610115
@@ -1312,7 +1312,7 @@ components:
         birthDate: 2000-01-23
         samples:
         - data:
-            sampleCollectionDate: sampleCollectionDate
+            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
             service:
               data:
                 price: 0.8008281904610115
@@ -1329,7 +1329,7 @@ components:
             sampleBarcode: sampleBarcode
           id: "123456789012345678901234"
         - data:
-            sampleCollectionDate: sampleCollectionDate
+            sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
             service:
               data:
                 price: 0.8008281904610115
@@ -1391,7 +1391,7 @@ components:
           birthDate: 2000-01-23
           samples:
           - data:
-              sampleCollectionDate: sampleCollectionDate
+              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
               service:
                 data:
                   price: 0.8008281904610115
@@ -1408,7 +1408,7 @@ components:
               sampleBarcode: sampleBarcode
             id: "123456789012345678901234"
           - data:
-              sampleCollectionDate: sampleCollectionDate
+              sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
               service:
                 data:
                   price: 0.8008281904610115
@@ -1448,7 +1448,7 @@ components:
       - lastName
     Sample:
       example:
-        sampleCollectionDate: sampleCollectionDate
+        sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
         service:
           data:
             price: 0.8008281904610115
@@ -1485,14 +1485,14 @@ components:
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####-###
         sampleCollectionDate:
-          readOnly: true
+          format: date-time
           title: sampleCollectionDate
           type: string
       title: Sample
     SampleReference:
       example:
         data:
-          sampleCollectionDate: sampleCollectionDate
+          sampleCollectionDate: 2000-01-23T04:56:07.000+00:00
           service:
             data:
               price: 0.8008281904610115
