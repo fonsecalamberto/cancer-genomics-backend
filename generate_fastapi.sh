@@ -60,10 +60,10 @@ if [ -f "$BACKUP_SPEC" ]; then
         echo "----------------------"
         # --- End Debugging Step ---
         
-        # Use --fail-on ERR to exit with a non-zero status code if ERR-level changes are found.
+        # Use --fail-on WARN to exit with a non-zero status code if WARN-level changes are found.
         # The output, which contains the list of breaking changes, is redirected to breaking_changes.txt.
-        echo "Running: oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on ERR"
-        if oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on ERR > breaking_changes.txt; then
+        echo "Running: oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on WARN"
+        if oasdiff breaking "$BACKUP_SPEC" "$EXISTING_SPEC" --fail-on WARN > breaking_changes.txt; then
             echo "✅ No breaking changes detected."
             rm breaking_changes.txt # Cleanup empty file.
         else
