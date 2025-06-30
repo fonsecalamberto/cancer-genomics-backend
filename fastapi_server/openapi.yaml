@@ -272,12 +272,14 @@ paths:
     get:
       summary: Get orders
       parameters:
-        - name: query
+        - name: status
           in: query
-          description: Query
+          description: Filter by status
           required: false
           schema:
-            type: string
+            type: array
+            items:
+              $ref: '#/components/schemas/OrderStatus'
       tags:
         - Orders
       responses:
@@ -288,7 +290,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Order'
+                  $ref: '#/components/schemas/OrderReference'
       operationId: get-orders
       description: Get-orders
   /patients/{id}:

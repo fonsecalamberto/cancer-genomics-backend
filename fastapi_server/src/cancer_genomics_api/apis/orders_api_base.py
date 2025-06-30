@@ -6,6 +6,8 @@ from pydantic import Field, StrictStr
 from typing import List, Optional
 from typing_extensions import Annotated
 from cancer_genomics_api.models.order import Order
+from cancer_genomics_api.models.order_reference import OrderReference
+from cancer_genomics_api.models.order_status import OrderStatus
 
 
 class BaseOrdersApi:
@@ -24,7 +26,7 @@ class BaseOrdersApi:
 
     async def get_orders(
         self,
-        query: Annotated[Optional[StrictStr], Field(description="Query")],
-    ) -> List[Order]:
+        status: Annotated[Optional[List[OrderStatus]], Field(description="Filter by status")],
+    ) -> List[OrderReference]:
         """Get-orders"""
         ...
