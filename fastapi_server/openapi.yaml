@@ -636,15 +636,15 @@ paths:
                 $ref: '#/components/schemas/Institute'
       description: Retrieve an institute by its ID
       operationId: get-institute-by-id
-    put:
+    patch:
       tags:
         - Institutes
-      summary: Replace institute data
-      operationId: replace-institute
+      summary: Update institute data
+      operationId: update-institute
       parameters:
         - name: id
           in: path
-          description: Institute ID to replace
+          description: Institute ID to update
           required: true
           schema:
             type: string
@@ -656,7 +656,7 @@ paths:
               $ref: '#/components/schemas/Institute'
       responses:
         '200':
-          description: Institute replaced successfully
+          description: Institute updated successfully
           content:
             application/json:
               schema:
@@ -758,9 +758,6 @@ components:
     Institute:
       title: Institute
       type: object
-      required:
-        - name
-        - address
       properties:
         name:
           type: string
@@ -768,8 +765,6 @@ components:
         address:
           type: string
           x-faker: address.streetAddress
-        batchOrderCounter:
-          type: number
     InstituteReference:
       title: InstituteReference
       type: object

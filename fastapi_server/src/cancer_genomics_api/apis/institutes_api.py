@@ -90,21 +90,21 @@ async def get_institutes(
     return await BaseInstitutesApi.subclasses[0]().get_institutes()
 
 
-@router.put(
+@router.patch(
     "/institutes/{id}",
     responses={
-        200: {"model": InstituteReference, "description": "Institute replaced successfully"},
+        200: {"model": InstituteReference, "description": "Institute updated successfully"},
         400: {"description": "Invalid input"},
         404: {"description": "Institute not found"},
     },
     tags=["Institutes"],
-    summary="Replace institute data",
+    summary="Update institute data",
     response_model_by_alias=True,
 )
-async def replace_institute(
-    id: Annotated[StrictStr, Field(description="Institute ID to replace")] = Path(..., description="Institute ID to replace"),
+async def update_institute(
+    id: Annotated[StrictStr, Field(description="Institute ID to update")] = Path(..., description="Institute ID to update"),
     institute: Institute = Body(None, description=""),
 ) -> InstituteReference:
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
-    return await BaseInstitutesApi.subclasses[0]().replace_institute(id, institute)
+    return await BaseInstitutesApi.subclasses[0]().update_institute(id, institute)

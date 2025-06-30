@@ -20,8 +20,8 @@ import json
 
 
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional, Union
+from pydantic import BaseModel, ConfigDict, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional
 try:
     from typing import Self
 except ImportError:
@@ -31,10 +31,9 @@ class Institute(BaseModel):
     """
     Institute
     """ # noqa: E501
-    name: StrictStr
-    address: StrictStr
-    batch_order_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="batchOrderCounter")
-    __properties: ClassVar[List[str]] = ["name", "address", "batchOrderCounter"]
+    name: Optional[StrictStr] = None
+    address: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["name", "address"]
 
     model_config = {
         "populate_by_name": True,
@@ -86,8 +85,7 @@ class Institute(BaseModel):
 
         _obj = cls.model_validate({
             "name": obj.get("name"),
-            "address": obj.get("address"),
-            "batchOrderCounter": obj.get("batchOrderCounter")
+            "address": obj.get("address")
         })
         return _obj
 

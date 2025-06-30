@@ -38,9 +38,9 @@ class BaseInstitutesApi:
         ...
 
 
-    async def replace_institute(
+    async def update_institute(
         self,
-        id: Annotated[StrictStr, Field(description="Institute ID to replace")],
+        id: Annotated[StrictStr, Field(description="Institute ID to update")],
         institute: Institute,
     ) -> InstituteReference:
         ...

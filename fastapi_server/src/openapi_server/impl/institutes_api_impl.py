@@ -67,3 +67,12 @@ class InstitutesApiImpl(BaseInstitutesApi):
         ], projection_model=InstituteReference).to_list()
 
         return result
+
+    async def update_institute(self, id: str, institute: Institute) -> InstituteReference:
+        """
+        Update an institute by its ID
+        """
+        result = await InstituteDocument.get(id)
+        result.update(institute.__dict__)
+        await result.save()
+        return InstituteReference(id=str(result.id), data=result.model_dump())
