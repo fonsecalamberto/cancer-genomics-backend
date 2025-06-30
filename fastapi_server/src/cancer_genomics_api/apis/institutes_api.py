@@ -61,7 +61,7 @@ async def create_institute(
         200: {"model": Institute, "description": "Successful operation"},
     },
     tags=["Institutes"],
-    summary="Get all institutes",
+    summary="Get institute by id",
     response_model_by_alias=True,
 )
 async def get_institute_by_id(
