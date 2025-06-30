@@ -72,7 +72,11 @@ class InstitutesApiImpl(BaseInstitutesApi):
         """
         Update an institute by its ID
         """
-        result = await InstituteDocument.get(id)
-        result.update(institute.__dict__)
-        await result.save()
-        return InstituteReference(id=str(result.id), data=result.model_dump())
+        update_data = institute.model_dump(exclude_unset=True)
+
+        if update_data:
+            db_institute = await InstituteDocument.get(id)
+            await db_institute.update({"$set": update_data})
+
+        updated_institute = await InstituteDocument.get(id)
+        return InstituteReference(id=str(updated_institute.id), data=updated_institute.model_dump())
