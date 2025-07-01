@@ -280,6 +280,14 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OrderStatus'
+        - name: batchOrderIds
+          in: query
+          description: Filter by batch order ids
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
       tags:
         - Orders
       responses:

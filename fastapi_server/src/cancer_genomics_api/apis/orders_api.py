@@ -67,8 +67,9 @@ async def get_order_by_id(
 )
 async def get_orders(
     status: Annotated[Optional[List[OrderStatus]], Field(description="Filter by status")] = Query(None, description="Filter by status", alias="status"),
+    batch_order_ids: Annotated[Optional[List[StrictStr]], Field(description="Filter by batch order ids")] = Query(None, description="Filter by batch order ids", alias="batchOrderIds"),
 ) -> List[OrderReference]:
     """Get-orders"""
     if not BaseOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
-    return await BaseOrdersApi.subclasses[0]().get_orders(status)
+    return await BaseOrdersApi.subclasses[0]().get_orders(status, batch_order_ids)

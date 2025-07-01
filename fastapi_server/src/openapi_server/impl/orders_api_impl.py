@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel
 
 from cancer_genomics_api.apis.orders_api import BaseOrdersApi
@@ -27,25 +27,31 @@ class OrdersApiImpl(BaseOrdersApi):
 
         return order
     
-    async def get_orders(self, status: List[OrderStatus]) -> List[OrderReference]:
+    async def get_orders(self, status: Optional[List[OrderStatus]], batch_order_ids: Optional[List[str]]) -> List[OrderReference]:
         """
         Retrieves all order data from the system
 
         Args:
             status (List[OrderStatus]): The status of the orders to retrieve
-
+            batch_order_ids (List[str]): The IDs of the batch orders to retrieve
         Returns:
-            List[Order]: A list of references to all orders
+            List[OrderReference]: A list of references to all orders
         """     
         result = []
+        query = {}
+        if batch_order_ids:
+            query["batchOrder.id"] = {
+                "$in": batch_order_ids
+            }
+
         if status:
             # convert status to list of strings
             status_strs = [s.value for s in status]
-            query = {
-                "status": {
-                    "$in": status_strs
-                }
+            query["status"] = {
+                "$in": status_strs
             }
+
+        if query:
             result = await OrderDocument.aggregate([
                 {
                     "$match": query
@@ -67,13 +73,4 @@ class OrdersApiImpl(BaseOrdersApi):
                 }
             ]).to_list()
 
-        # The aggregation returns a list of objects with an 'id' and a 'data' field.
-        # We need to unpack the 'data' field and add the 'id' to it to match the Order model.
-        # orders = []
-        # for item in result:
-        #     order_data = item['data']
-        #     order_data['id'] = item['id']
-        #     orders.append(order_data)
-
-        # return orders
         return result

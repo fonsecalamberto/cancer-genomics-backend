@@ -27,6 +27,7 @@ class BaseOrdersApi:
     async def get_orders(
         self,
         status: Annotated[Optional[List[OrderStatus]], Field(description="Filter by status")],
+        batch_order_ids: Annotated[Optional[List[StrictStr]], Field(description="Filter by batch order ids")],
     ) -> List[OrderReference]:
         """Get-orders"""
         ...
