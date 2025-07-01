@@ -653,7 +653,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Institute'
+              $ref: '#/components/schemas/InstitutePatchInput'
       responses:
         '200':
           description: Institute updated successfully
@@ -765,6 +765,8 @@ components:
         address:
           type: string
           x-faker: address.streetAddress
+        batchOrderCounter:
+          type: number
     InstituteReference:
       title: InstituteReference
       type: object
@@ -1003,4 +1005,14 @@ components:
         - PROCESSING
         - FOR_APPROVAL
         - COMPLETE
+    InstitutePatchInput:
+      title: Institute Patch Input
+      type: object
+      properties:
+        name:
+          type: string
+          x-faker: company.name
+        address:
+          type: string
+          x-faker: address.streetAddress
 x-internal: true

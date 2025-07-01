@@ -6,6 +6,7 @@ from pydantic import Field, StrictStr
 from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute_patch_input import InstitutePatchInput
 from cancer_genomics_api.models.institute_reference import InstituteReference
 
 
@@ -41,6 +42,6 @@ class BaseInstitutesApi:
     async def update_institute(
         self,
         id: Annotated[StrictStr, Field(description="Institute ID to update")],
-        institute: Institute,
+        institute_patch_input: InstitutePatchInput,
     ) -> InstituteReference:
         ...

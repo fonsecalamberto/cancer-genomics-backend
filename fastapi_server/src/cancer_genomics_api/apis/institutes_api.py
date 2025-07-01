@@ -27,6 +27,7 @@ from pydantic import Field, StrictStr
 from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.institute import Institute
+from cancer_genomics_api.models.institute_patch_input import InstitutePatchInput
 from cancer_genomics_api.models.institute_reference import InstituteReference
 
 
@@ -103,8 +104,8 @@ async def get_institutes(
 )
 async def update_institute(
     id: Annotated[StrictStr, Field(description="Institute ID to update")] = Path(..., description="Institute ID to update"),
-    institute: Institute = Body(None, description=""),
+    institute_patch_input: InstitutePatchInput = Body(None, description=""),
 ) -> InstituteReference:
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
-    return await BaseInstitutesApi.subclasses[0]().update_institute(id, institute)
+    return await BaseInstitutesApi.subclasses[0]().update_institute(id, institute_patch_input)
