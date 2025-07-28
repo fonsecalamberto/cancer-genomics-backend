@@ -35,13 +35,11 @@ class OrderStatus(str, Enum):
     allowed enum values
     """
     DRAFT = 'DRAFT'
-    SUBMITTED = 'SUBMITTED'
-    CONFIRMED = 'CONFIRMED'
     FOR_INSPECTION = 'FOR_INSPECTION'
     FOR_PROCESSING = 'FOR_PROCESSING'
-    PROCESSING = 'PROCESSING'
     FOR_APPROVAL = 'FOR_APPROVAL'
     COMPLETE = 'COMPLETE'
+    FAILED = 'FAILED'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

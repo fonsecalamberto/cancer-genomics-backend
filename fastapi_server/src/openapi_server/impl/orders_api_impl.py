@@ -1,5 +1,6 @@
 from typing import List, Optional
 from bson import ObjectId
+from fastapi import HTTPException
 
 from cancer_genomics_api.apis.orders_api import BaseOrdersApi
 from cancer_genomics_api.models.order import Order
@@ -8,6 +9,7 @@ from cancer_genomics_api.models.order_status import OrderStatus
 from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.sample_reference import SampleReference
+from cancer_genomics_api.models.update_order_status_request import UpdateOrderStatusRequest
 from openapi_server.impl.odm_models import OrderDocument
 
 class OrdersApiImpl(BaseOrdersApi):
@@ -388,3 +390,61 @@ class OrdersApiImpl(BaseOrdersApi):
             order_references.append(OrderReference(id=item['id'], data=order))
         
         return order_references
+    
+    async def update_order_status(self, id: str, update_order_status_request: UpdateOrderStatusRequest) -> OrderReference:
+        """
+        Update the status of an order
+        
+        Args:
+            id (str): The ID of the order to update
+            update_order_status_request (UpdateOrderStatusRequest): The new status and optional notes
+            
+        Returns:
+            OrderReference: The updated order
+            
+        Raises:
+            HTTPException: 404 if order not found, 400 if invalid status transition
+        """
+        # Fetch the order
+        try:
+            order = await OrderDocument.get(id)
+            if not order:
+                raise HTTPException(status_code=404, detail=f"Order with id {id} not found")
+        except Exception:
+            raise HTTPException(status_code=404, detail=f"Order with id {id} not found")
+        
+        # Define valid status transitions
+        valid_transitions = {
+            "DRAFT": ["FOR_INSPECTION"],
+            "FOR_INSPECTION": ["FOR_PROCESSING", "FAILED"],
+            "FOR_PROCESSING": ["FOR_APPROVAL", "FAILED"],
+            "FOR_APPROVAL": ["COMPLETE"],
+            "COMPLETE": [],  # No transitions from COMPLETE
+            "FAILED": []  # No transitions from FAILED
+        }
+        
+        # Get current status and requested status
+        current_status = order.status
+        new_status = update_order_status_request.status.value if hasattr(update_order_status_request.status, 'value') else update_order_status_request.status
+        
+        # Validate the transition
+        if current_status not in valid_transitions:
+            raise HTTPException(status_code=400, detail=f"Unknown current status: {current_status}")
+            
+        if new_status not in valid_transitions[current_status]:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Invalid status transition from {current_status} to {new_status}. Valid transitions: {valid_transitions[current_status]}"
+            )
+        
+        # Update the status
+        order.status = new_status
+        
+        # Add notes if provided (you might want to add a notes field to your Order model)
+        # For now, we'll just update the status
+        
+        # Save the updated order
+        await order.save()
+        
+        # Return the updated order as a simple reference
+        return OrderReference(id=str(order.id), data=order)

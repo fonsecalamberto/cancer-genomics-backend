@@ -268,6 +268,45 @@ paths:
                 $ref: '#/components/schemas/Order'
       operationId: get-order-by-id
       description: Get order by id
+    patch:
+      summary: Update order status
+      tags:
+        - Orders
+      parameters:
+        - name: id
+          in: path
+          description: Order ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: New status for the order
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  $ref: '#/components/schemas/OrderStatus'
+                notes:
+                  type: string
+                  description: Optional notes about the status change
+      responses:
+        '200':
+          description: Order status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReference'
+        '400':
+          description: Invalid status transition
+        '404':
+          description: Order not found
+      operationId: update-order-status
+      description: Update the status of an order. Valid status transitions will be enforced.
   /orders:
     get:
       summary: Get orders
@@ -1006,13 +1045,11 @@ components:
       type: string
       enum:
         - DRAFT
-        - SUBMITTED
-        - CONFIRMED
         - FOR_INSPECTION
         - FOR_PROCESSING
-        - PROCESSING
         - FOR_APPROVAL
         - COMPLETE
+        - FAILED
     InstitutePatchInput:
       title: Institute Patch Input
       type: object
