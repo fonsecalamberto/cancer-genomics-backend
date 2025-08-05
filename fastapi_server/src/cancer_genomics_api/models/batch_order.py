@@ -22,8 +22,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from cancer_genomics_api.models.batch_order_status import BatchOrderStatus
 from cancer_genomics_api.models.institute_reference import InstituteReference
-from cancer_genomics_api.models.order_status import OrderStatus
 from cancer_genomics_api.models.patient_reference import PatientReference
 try:
     from typing import Self
@@ -35,7 +35,7 @@ class BatchOrder(BaseModel):
     BatchOrder
     """ # noqa: E501
     batch_code: Optional[StrictStr] = Field(default=None, alias="batchCode")
-    status: Optional[OrderStatus] = None
+    status: Optional[BatchOrderStatus] = None
     sending_institution: Optional[InstituteReference] = Field(default=None, alias="sendingInstitution")
     order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
     notes: Optional[StrictStr] = None

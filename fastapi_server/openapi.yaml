@@ -755,7 +755,7 @@ components:
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####
         status:
-          $ref: '#/components/schemas/OrderStatus'
+          $ref: '#/components/schemas/BatchOrderStatus'
           readOnly: true
         sendingInstitution:
           $ref: '#/components/schemas/InstituteReference'
@@ -1031,6 +1031,16 @@ components:
         - FOR PROCESSING
         - PROCESSING
         - PROCESSED
+    BatchOrderStatus:
+      title: BatchOrderStatus
+      type: string
+      enum:
+        - DRAFT
+        - FOR_INSPECTION
+        - FOR_PROCESSING
+        - COMPLETE
+        - ORDERED
+        - CONFIRMED
     OrderStatus:
       title: OrderStatus
       type: string
@@ -1043,7 +1053,6 @@ components:
         - FAILED
         - ORDERED
         - CONFIRMED
-        - PROCESSING
     InstitutePatchInput:
       title: Institute Patch Input
       type: object

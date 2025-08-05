@@ -42,7 +42,6 @@ class OrderStatus(str, Enum):
     FAILED = 'FAILED'
     ORDERED = 'ORDERED'
     CONFIRMED = 'CONFIRMED'
-    PROCESSING = 'PROCESSING'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
