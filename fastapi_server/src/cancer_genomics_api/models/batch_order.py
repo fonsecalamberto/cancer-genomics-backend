@@ -20,9 +20,10 @@ import json
 
 
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from cancer_genomics_api.models.institute_reference import InstituteReference
+from cancer_genomics_api.models.order_status import OrderStatus
 from cancer_genomics_api.models.patient_reference import PatientReference
 try:
     from typing import Self
@@ -34,7 +35,7 @@ class BatchOrder(BaseModel):
     BatchOrder
     """ # noqa: E501
     batch_code: Optional[StrictStr] = Field(default=None, alias="batchCode")
-    status: Optional[StrictStr] = None
+    status: Optional[OrderStatus] = None
     sending_institution: Optional[InstituteReference] = Field(default=None, alias="sendingInstitution")
     order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
     notes: Optional[StrictStr] = None
@@ -43,16 +44,6 @@ class BatchOrder(BaseModel):
     patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
     patients: Optional[List[PatientReference]] = None
     __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients"]
-
-    @field_validator('status')
-    def status_validate_enum(cls, value):
-        """Validates the enum"""
-        if value is None:
-            return value
-
-        if value not in ('DRAFT', 'ORDERED', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE',):
-            raise ValueError("must be one of enum values ('DRAFT', 'ORDERED', 'CONFIRMED', 'FOR INSPECTION', 'FOR PROCESSING', 'PROCESSING', 'FOR APPROVAL', 'COMPLETE')")
-        return value
 
     model_config = {
         "populate_by_name": True,

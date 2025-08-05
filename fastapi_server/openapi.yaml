@@ -755,16 +755,7 @@ components:
           x-faker:
             helpers.replaceSymbolWithNumber: PGC-#####
         status:
-          type: string
-          enum:
-            - DRAFT
-            - ORDERED
-            - CONFIRMED
-            - FOR INSPECTION
-            - FOR PROCESSING
-            - PROCESSING
-            - FOR APPROVAL
-            - COMPLETE
+          $ref: '#/components/schemas/OrderStatus'
           readOnly: true
         sendingInstitution:
           $ref: '#/components/schemas/InstituteReference'
