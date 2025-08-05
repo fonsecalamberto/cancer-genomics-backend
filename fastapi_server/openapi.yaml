@@ -1041,6 +1041,9 @@ components:
         - FOR_APPROVAL
         - COMPLETE
         - FAILED
+        - ORDERED
+        - CONFIRMED
+        - PROCESSING
     InstitutePatchInput:
       title: Institute Patch Input
       type: object
