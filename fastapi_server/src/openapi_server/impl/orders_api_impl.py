@@ -106,6 +106,7 @@ class OrdersApiImpl(BaseOrdersApi):
                     'orderCode': 1,
                     'status': 1,
                     'service': 1,
+                    'fileKey': 1,  # Add this line
                     'patient': {
                         '$cond': {
                             'if': { '$gt': [ { '$size': '$patientData' }, 0 ] },
@@ -182,6 +183,7 @@ class OrdersApiImpl(BaseOrdersApi):
             orderCode=order_data.get('orderCode'),
             status=order_data.get('status'),
             service=order_data.get('service'),
+            fileKey=order_data.get('fileKey'),  # Add this line
             patient=PatientReference(**order_data['patient']) if order_data.get('patient') else None,
             batchOrder=BatchOrderReference(**order_data['batchOrder']) if order_data.get('batchOrder') else None,
             samples=[SampleReference(**sample) for sample in (order_data.get('samples') or [])]
@@ -298,6 +300,7 @@ class OrdersApiImpl(BaseOrdersApi):
                         'orderCode': '$orderCode',
                         'status': '$status',
                         'service': '$service',
+                        'fileKey': '$fileKey',  # Add this line
                         'patient': {
                             '$cond': {
                                 'if': { '$and': [
@@ -382,6 +385,7 @@ class OrdersApiImpl(BaseOrdersApi):
                 orderCode=order_data.get('orderCode'),
                 status=order_data.get('status'),
                 service=order_data.get('service'),
+                fileKey=order_data.get('fileKey'),  # Add this line
                 patient=PatientReference(**order_data['patient']) if order_data.get('patient') else None,
                 batchOrder=BatchOrderReference(**order_data['batchOrder']) if order_data.get('batchOrder') else None,
                 samples=[SampleReference(**sample) for sample in (order_data.get('samples') or [])]

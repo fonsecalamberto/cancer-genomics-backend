@@ -42,7 +42,8 @@ class Order(BaseModel):
     status: Optional[OrderStatus] = None
     service: Optional[ServiceReference] = None
     batch_order: Optional[BatchOrderReference] = Field(default=None, alias="batchOrder")
-    __properties: ClassVar[List[str]] = ["orderCode", "samples", "patient", "status", "service", "batchOrder"]
+    file_key: Optional[StrictStr] = Field(default=None, description="Key of the file in the storage service (e.g., S3 key)", alias="fileKey")
+    __properties: ClassVar[List[str]] = ["orderCode", "samples", "patient", "status", "service", "batchOrder", "fileKey"]
 
     model_config = {
         "populate_by_name": True,
@@ -114,7 +115,8 @@ class Order(BaseModel):
             "patient": PatientReference.from_dict(obj.get("patient")) if obj.get("patient") is not None else None,
             "status": obj.get("status"),
             "service": ServiceReference.from_dict(obj.get("service")) if obj.get("service") is not None else None,
-            "batchOrder": BatchOrderReference.from_dict(obj.get("batchOrder")) if obj.get("batchOrder") is not None else None
+            "batchOrder": BatchOrderReference.from_dict(obj.get("batchOrder")) if obj.get("batchOrder") is not None else None,
+            "fileKey": obj.get("fileKey")
         })
         return _obj
 
