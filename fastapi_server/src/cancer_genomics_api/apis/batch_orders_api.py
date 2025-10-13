@@ -24,10 +24,12 @@ from fastapi import (  # noqa: F401
 
 from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
-from typing import List
+from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.delete_batch_order200_response import DeleteBatchOrder200Response
+from cancer_genomics_api.models.delete_patient_sample200_response import DeletePatientSample200Response
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
@@ -99,6 +101,48 @@ async def add_patient_to_batch(
     if not BaseBatchOrdersApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseBatchOrdersApi.subclasses[0]().add_patient_to_batch(id, patient)
+
+
+@router.delete(
+    "/batchOrders/{id}",
+    responses={
+        200: {"model": DeleteBatchOrder200Response, "description": "Batch order deleted successfully"},
+        400: {"description": "Cannot delete batch order - has associated samples or orders"},
+        404: {"description": "Batch order not found"},
+    },
+    tags=["Batch Orders"],
+    summary="Delete a batch order",
+    response_model_by_alias=True,
+)
+async def delete_batch_order(
+    id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+) -> DeleteBatchOrder200Response:
+    """Delete a batch order and its associated data"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().delete_batch_order(id)
+
+
+@router.delete(
+    "/batchOrders/{batch_order_id}/patients/{patient_id}/samples",
+    responses={
+        200: {"model": DeletePatientSample200Response, "description": "Sample deleted successfully"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+        404: {"model": MessageResponse, "description": "Not found"},
+    },
+    tags=["Batch Orders"],
+    summary="Delete a sample from a patient",
+    response_model_by_alias=True,
+)
+async def delete_patient_sample(
+    batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")] = Path(..., description="Batch Order ID"),
+    patient_id: Annotated[StrictStr, Field(description="Patient ID")] = Path(..., description="Patient ID"),
+    sample_code: Annotated[StrictStr, Field(description="Sample Code to delete")] = Query(None, description="Sample Code to delete", alias="sampleCode"),
+) -> DeletePatientSample200Response:
+    """Delete a sample from a patient in a batch order using sample code"""
+    if not BaseBatchOrdersApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseBatchOrdersApi.subclasses[0]().delete_patient_sample(batch_order_id, patient_id, sample_code)
 
 
 @router.get(

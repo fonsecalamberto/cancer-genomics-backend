@@ -3,10 +3,12 @@
 from typing import ClassVar, Dict, List, Tuple  # noqa: F401
 
 from pydantic import Field, StrictStr
-from typing import List
+from typing import Any, List
 from typing_extensions import Annotated
 from cancer_genomics_api.models.batch_order import BatchOrder
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
+from cancer_genomics_api.models.delete_batch_order200_response import DeleteBatchOrder200Response
+from cancer_genomics_api.models.delete_patient_sample200_response import DeletePatientSample200Response
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
@@ -45,6 +47,24 @@ class BaseBatchOrdersApi:
         patient: Annotated[Patient, Field(description="New patient")],
     ) -> PatientReference:
         """Add a new patient to a batch order"""
+        ...
+
+
+    async def delete_batch_order(
+        self,
+        id: Annotated[StrictStr, Field(description="Batch Order ID")],
+    ) -> DeleteBatchOrder200Response:
+        """Delete a batch order and its associated data"""
+        ...
+
+
+    async def delete_patient_sample(
+        self,
+        batch_order_id: Annotated[StrictStr, Field(description="Batch Order ID")],
+        patient_id: Annotated[StrictStr, Field(description="Patient ID")],
+        sample_code: Annotated[StrictStr, Field(description="Sample Code to delete")],
+    ) -> DeletePatientSample200Response:
+        """Delete a sample from a patient in a batch order using sample code"""
         ...
 
 
