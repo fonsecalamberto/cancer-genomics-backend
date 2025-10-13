@@ -119,6 +119,54 @@ paths:
           $ref: '#/components/responses/400'
       operationId: add-new-sample-to-patient
       description: Add new sample to patient
+    delete:
+      summary: Delete a sample from a patient
+      parameters:
+        - name: batch_order_id
+          in: path
+          description: Batch Order ID
+          required: true
+          schema:
+            type: string
+        - name: patient_id
+          in: path
+          description: Patient ID
+          required: true
+          schema:
+            type: string
+        - name: sampleCode
+          in: query
+          description: Sample Code to delete
+          required: true
+          schema:
+            type: string
+            example: PGC-00001-S-001
+      tags:
+        - Batch Orders
+      responses:
+        '200':
+          description: Sample deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Sample deleted successfully
+                  sampleCode:
+                    type: string
+                    example: PGC-00001-S-001
+                  patient_id:
+                    type: string
+                  batch_order_id:
+                    type: string
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+      operationId: delete-patient-sample
+      description: Delete a sample from a patient in a batch order using sample code
   /batchOrders/{id}:
     get:
       summary: Get batch order by id
@@ -170,6 +218,36 @@ paths:
                 $ref: '#/components/schemas/BatchOrderReference'
       operationId: update-batch-order-status
       description: Update the status of a specific batch order
+    delete:
+      summary: Delete a batch order
+      parameters:
+        - name: id
+          in: path
+          description: Batch Order ID
+          required: true
+          schema:
+            type: string
+      tags:
+        - Batch Orders
+      responses:
+        '200':
+          description: Batch order deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Batch order deleted successfully
+                  id:
+                    type: string
+        '400':
+          description: Cannot delete batch order - has associated samples or orders
+        '404':
+          description: Batch order not found
+      operationId: delete-batch-order
+      description: Delete a batch order and its associated data
   /batchOrders/{id}/submit:
     post:
       summary: Submit a batch order
@@ -712,6 +790,36 @@ paths:
           description: Invalid input
         '404':
           description: Institute not found
+    delete:
+      tags:
+        - Institutes
+      summary: Delete an institute
+      description: Delete an institute by its ID
+      operationId: delete-institute
+      parameters:
+        - name: id
+          in: path
+          description: Institute ID to delete
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Institute deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Institute deleted successfully
+                  id:
+                    type: string
+        '400':
+          description: Cannot delete institute - has associated batch orders
+        '404':
+          description: Institute not found
 components:
   responses:
     '400':
@@ -749,6 +857,13 @@ components:
     BatchOrder:
       title: BatchOrder
       type: object
+      required:
+        - batchCode
+        - status
+        - sendingInstitution
+        - orderCount
+        - sampleCounter
+        - patientCounter
       properties:
         batchCode:
           type: string
@@ -843,6 +958,9 @@ components:
           $ref: '#/components/schemas/ServiceReference'
         batchOrder:
           $ref: '#/components/schemas/BatchOrderReference'
+        fileKey:
+          type: string
+          description: Key of the file in the storage service (e.g., S3 key)
       description: ''
     OrderReference:
       title: OrderReference
