@@ -80,3 +80,11 @@ class InstitutesApiImpl(BaseInstitutesApi):
 
         updated_institute = await InstituteDocument.get(id)
         return InstituteReference(id=str(updated_institute.id), data=updated_institute.model_dump())
+    
+    async def delete_institute(self, id: str) -> None:
+        """
+        Delete an institute by its ID
+        """
+        institute = await InstituteDocument.get(id)
+        await institute.delete()
+        return {"message": "Institute deleted successfully", "id": id}

@@ -10,6 +10,7 @@ from cancer_genomics_api.apis.patients_api import router as PatientsApiRouter
 from cancer_genomics_api.apis.samples_api import router as SamplesApiRouter
 from cancer_genomics_api.apis.service_api import router as ServiceApiRouter
 from cancer_genomics_api.apis.user_api import router as UserApiRouter
+from cancer_genomics_api.minio_api import router as MinioApiRouter  # Add this import
 from openapi_server.db.database import init_db
 
 # Import our app factory for auth setup
@@ -23,6 +24,8 @@ default_origins = [
     "https://localhost:5173/*",
     "http://localhost:5173",
     "http://localhost:5173/*",
+    "http://localhost:9000",
+    "http://localhost:9001",
 ]
 origins = os.getenv("CORS_ORIGINS", "").split(",") if os.getenv("CORS_ORIGINS") else default_origins
 
@@ -51,3 +54,4 @@ app.include_router(PatientsApiRouter, dependencies=get_dependencies())
 app.include_router(SamplesApiRouter, dependencies=get_dependencies())
 app.include_router(ServiceApiRouter, dependencies=get_dependencies())
 app.include_router(UserApiRouter, dependencies=get_dependencies())
+app.include_router(MinioApiRouter, dependencies=get_dependencies())

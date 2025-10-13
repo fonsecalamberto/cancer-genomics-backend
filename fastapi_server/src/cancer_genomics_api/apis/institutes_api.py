@@ -26,6 +26,7 @@ from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
 from typing import Any, List
 from typing_extensions import Annotated
+from cancer_genomics_api.models.delete_institute200_response import DeleteInstitute200Response
 from cancer_genomics_api.models.institute import Institute
 from cancer_genomics_api.models.institute_patch_input import InstitutePatchInput
 from cancer_genomics_api.models.institute_reference import InstituteReference
@@ -54,6 +55,26 @@ async def create_institute(
     if not BaseInstitutesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseInstitutesApi.subclasses[0]().create_institute(institute)
+
+
+@router.delete(
+    "/institutes/{id}",
+    responses={
+        200: {"model": DeleteInstitute200Response, "description": "Institute deleted successfully"},
+        400: {"description": "Cannot delete institute - has associated batch orders"},
+        404: {"description": "Institute not found"},
+    },
+    tags=["Institutes"],
+    summary="Delete an institute",
+    response_model_by_alias=True,
+)
+async def delete_institute(
+    id: Annotated[StrictStr, Field(description="Institute ID to delete")] = Path(..., description="Institute ID to delete"),
+) -> DeleteInstitute200Response:
+    """Delete an institute by its ID"""
+    if not BaseInstitutesApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseInstitutesApi.subclasses[0]().delete_institute(id)
 
 
 @router.get(
