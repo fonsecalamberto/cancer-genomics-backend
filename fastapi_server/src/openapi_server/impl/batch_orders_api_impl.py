@@ -3,6 +3,7 @@ from typing import List
 from fastapi import HTTPException
 from typing_extensions import Annotated
 from uuid import uuid4
+from bson import ObjectId  # Add this import at the top
 
 from pydantic import Field, StrictStr
 from cancer_genomics_api.apis.batch_orders_api import BaseBatchOrdersApi
@@ -143,17 +144,51 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
     
     async def get_batch_by_id(self, id: str) -> BatchOrder:
         """
-        Get a batch order by its ID
+        Get a batch order by its ID with institute data
 
         Args:
             id (str): The ID of the batch order to retrieve
 
         Returns:
-            BatchOrder: The batch order information
+            BatchOrder: The batch order information with institute data
         """
-        result = await BatchOrderDocument.get(id)
+        result = await BatchOrderDocument.aggregate([
+            {
+                '$match': {
+                    '_id': ObjectId(id)  # Convert string to ObjectId
+                }
+            },
+            {
+                '$lookup': {
+                    'from': 'institutes',
+                    'let': { 'inst_id_str': '$sendingInstitution.id' },
+                    'pipeline': [
+                        { '$match':
+                            { '$expr':
+                                { '$eq': [ { '$toString': '$_id' }, '$$inst_id_str' ] }
+                            }
+                        }
+                    ],
+                    'as': 'sendingInstitutionData'
+                }
+            },
+            {
+                '$unwind': {
+                    'path': '$sendingInstitutionData',
+                    'preserveNullAndEmptyArrays': True
+                }
+            },
+            {
+                '$set': {
+                    'sendingInstitution.data': '$sendingInstitutionData'
+                }
+            }
+        ]).to_list()
 
-        return result
+        if not result or len(result) == 0:
+            raise HTTPException(status_code=404, detail="Batch order not found")
+
+        return BatchOrder(**result[0])
     
     async def get_batch_orders(self) -> List[BatchOrderReference]:
         result = await BatchOrderDocument.aggregate([
@@ -193,22 +228,88 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         return result
     
     async def get_patients_by_batch(self, id: str) -> List[PatientReference]:
-        #batch = await BatchOrderDocument.get(id)
-        #patients = list({order.patient for order in batch.order})
+        """
+        Get all patients for a batch order with their samples using aggregation
+        """
+        try:
+            # First get the batch order to verify it exists
+            batch_order = await BatchOrderDocument.get(id)
+            if not batch_order:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Batch order with id {id} not found"
+                )
 
-        # Get batch order document
-        batch_order = await BatchOrderDocument.get(id)
+            # Get patient IDs from batch order
+            patient_ids = [ObjectId(p.id) for p in batch_order.patients] if batch_order.patients else []
+            
+            # Perform aggregation to get patients with their samples
+            patients = await PatientDocument.get_motor_collection().aggregate([
+                {
+                    '$match': {
+                        '_id': {'$in': patient_ids}
+                    }
+                },
+                {
+                    '$lookup': {
+                        'from': 'samples',
+                        'let': {'sample_ids': {'$map': {
+                            'input': '$samples',
+                            'as': 'sample',
+                            'in': {'$toObjectId': '$$sample.id'}
+                        }}},
+                        'pipeline': [
+                            {
+                                '$match': {
+                                    '$expr': {
+                                        '$in': ['$_id', '$$sample_ids']
+                                    }
+                            }
+                        }
+                        ],
+                        'as': 'sample_docs'
+                    }
+                },
+                {
+                    '$addFields': {
+                        'samples': {
+                            '$map': {
+                                'input': '$sample_docs',
+                                'as': 'sample',
+                                'in': {
+                                    'id': {'$toString': '$$sample._id'},
+                                    'data': '$$sample'
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    '$project': {
+                        '_id': 1,
+                        'firstName': 1,
+                        'lastName': 1,
+                        'middleName': 1,
+                        'suffix': 1,
+                        'birthDate': 1,
+                        'sex': 1,
+                        'patientCode': 1,
+                        'samples': 1
+                    }
+                }
+            ]).to_list(None)
 
-        # Get PatientsReferences from batch order
-        patient_refs = batch_order.patients
+            # Convert to PatientReference objects
+            return [
+                PatientReference(
+                    id=str(patient['_id']),
+                    data=patient
+                ) for patient in patients
+            ]
 
-        results = []
-
-        for patient_ref in patient_refs:
-            patient = await PatientDocument.get(patient_ref.id)
-            results.append(PatientReference(id=str(patient.id), data=patient.model_dump()))
-
-        return results
+        except Exception as e:
+            print(f"Error in get_patients_by_batch: {str(e)}")
+            raise HTTPException(status_code=500, detail=str(e))
     
     async def update_batch_order_status(self, id: str, update_batch_order_status_request: UpdateBatchOrderStatusRequest) -> BatchOrderReference:
         """
@@ -309,14 +410,29 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
                 detail=f"Batch order with id {batch_order_id} not found"
             )
 
-        # Get sample counter
-        sample_count = await SampleDocument.find({"patient.id": patient_id}).count()
+        # Get the highest sample number from existing samples
+        existing_samples = await SampleDocument.find(
+            {"sampleCode": {"$regex": f"^{batch_order.batch_code}-S-"}}
+        ).to_list(None)
+        
+        highest_number = -1
+        for sample_doc in existing_samples:
+            try:
+                # Extract the number from the sample code (last 3 characters)
+                number = int(sample_doc.sampleCode[-3:], 16)  # Convert hex to decimal
+                highest_number = max(highest_number, number)
+            except ValueError:
+                continue
 
-        # Create new sample
+        # Use the next number in sequence
+        next_number = highest_number + 1
+        
+        # Create new sample with the next number
         new_sample = SampleDocument(**dict(
             sample.__dict__,
-            sample_code=f'{batch_order.batch_code}-S-{sample_count:03X}', 
-            status='FOR RECEIVING'
+            sampleCode=f'{batch_order.batch_code}-S-{next_number:03X}',  # Convert to 3-digit hex
+            status='FOR RECEIVING',
+            patient=PatientReference(id=patient_id)
         ))
 
         # Save sample
@@ -326,9 +442,11 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         patient.samples.append(SampleReference(id=str(result.id)))
         await patient.save()
 
-        # Increment sample counter
-        batch_order.sample_counter = sample_count + 1
-        await batch_order.save()    
+        # Increment sample counter in batch order
+        batch_order.sample_counter = next_number + 1
+        await batch_order.save()
+
+        print(f"Updated sample counter for batch {batch_order_id}: {batch_order.sample_counter}")
 
         # Create reference
         sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
@@ -365,3 +483,149 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
                 results.append(sample)
 
         return results
+    
+    async def delete_patient_sample(self, batch_order_id: str, patient_id: str, sampleCode: str) -> dict:
+        """
+        Delete a sample from a patient in a batch order using sample code
+    
+        Args:
+            batch_order_id (str): Batch order ID
+            patient_id (str): Patient ID
+            sampleCode (str): Sample code to delete
+        
+        Returns:
+            dict: Success message with details
+        """
+        try:
+            # Get batch order and patient
+            batch_order = await BatchOrderDocument.get(batch_order_id)
+            if not batch_order:
+                raise HTTPException(status_code=404, detail=f"Batch order {batch_order_id} not found")
+
+            patient = await PatientDocument.get(patient_id)
+            if not patient:
+                raise HTTPException(status_code=404, detail=f"Patient {patient_id} not found")
+
+            # Check if patient has samples
+            if not hasattr(patient, 'samples') or patient.samples is None:
+                raise HTTPException(status_code=400, detail="Patient has no samples")
+
+            # Find sample by sampleCode
+            sample = await SampleDocument.find_one({"sampleCode": sampleCode})
+            if not sample:
+                raise HTTPException(status_code=404, detail=f"Sample with code {sampleCode} not found")
+
+            # Check if sample exists in patient's samples
+            if not any(s.id == str(sample.id) for s in patient.samples):
+                raise HTTPException(status_code=404, detail=f"Sample {sampleCode} not found in patient's samples")
+
+            print(f"Deleting sample {sampleCode} from patient {patient_id} in batch {batch_order_id}")
+
+            # Remove sample reference from patient's samples array
+            patient.samples = [s for s in patient.samples if s.id != str(sample.id)]
+            await patient.save()
+
+            # Delete the sample document
+            await sample.delete()
+
+            # No need to update batch_order.sample_counter
+            # The next sample will use the highest existing number + 1
+
+            return {
+                "message": "Sample deleted successfully",
+                "sampleCode": sampleCode,
+                "patient_id": patient_id,
+                "batch_order_id": batch_order_id
+            }
+
+        except HTTPException:
+            raise
+        except Exception as e:
+            print(f"Error deleting sample: {str(e)}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Internal server error while deleting sample: {str(e)}"
+            )
+    
+    async def delete_batch_order(self, id: str) -> dict:
+        """
+        Delete a batch order and its associated data
+    
+        Args:
+            id (str): The ID of the batch order to delete
+    
+        Returns:
+            dict: Success message with batch order ID
+        """
+        try:
+            # Get the batch order
+            batch_order = await BatchOrderDocument.get(id)
+            if not batch_order:
+                raise HTTPException(status_code=404, detail=f"Batch order {id} not found")
+
+            # Check if batch order can be deleted
+            if batch_order.status != "DRAFT":
+                raise HTTPException(
+                    status_code=400, 
+                    detail="Cannot delete batch order - only DRAFT status can be deleted"
+                )
+
+            deleted_counts = {
+                "samples": 0,
+                "patients": 0,
+                "orders": 0
+            }
+
+            # Delete associated patients and their samples
+            if batch_order.patients:
+                for patient_ref in batch_order.patients:
+                    try:
+                        patient = await PatientDocument.get(patient_ref.id)
+                        if patient:
+                            # Delete all samples associated with this patient
+                            if patient.samples:
+                                for sample_ref in patient.samples:
+                                    try:
+                                        sample = await SampleDocument.get(sample_ref.id)
+                                        if sample:
+                                            await sample.delete()
+                                            deleted_counts["samples"] += 1
+                                    except Exception as e:
+                                        print(f"Error deleting sample {sample_ref.id}: {str(e)}")
+                                        continue
+                        
+                            # Delete the patient
+                            await patient.delete()
+                            deleted_counts["patients"] += 1
+                    except Exception as e:
+                        print(f"Error deleting patient {patient_ref.id}: {str(e)}")
+                        continue
+
+            # Delete associated orders
+            try:
+                orders = await OrderDocument.find({"batchOrder.id": id}).to_list(None)
+                for order in orders:
+                    await order.delete()
+                    deleted_counts["orders"] += 1
+            except Exception as e:
+                print(f"Error deleting orders: {str(e)}")
+
+            # Finally, delete the batch order
+            await batch_order.delete()
+
+            success_message = {
+                "message": f"Batch order deleted successfully with {deleted_counts['patients']} patients, {deleted_counts['samples']} samples, and {deleted_counts['orders']} orders",
+                "id": id,
+                "deleted": deleted_counts
+            }
+
+            print(f"Deletion complete: {success_message}")
+            return success_message
+
+        except HTTPException as he:
+            raise he
+        except Exception as e:
+            error_msg = f"Error deleting batch order: {str(e)}"
+            print(error_msg)
+            raise HTTPException(status_code=500, detail=error_msg)
+

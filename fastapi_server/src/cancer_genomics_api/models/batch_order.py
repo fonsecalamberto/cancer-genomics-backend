@@ -34,14 +34,14 @@ class BatchOrder(BaseModel):
     """
     BatchOrder
     """ # noqa: E501
-    batch_code: Optional[StrictStr] = Field(default=None, alias="batchCode")
-    status: Optional[BatchOrderStatus] = None
-    sending_institution: Optional[InstituteReference] = Field(default=None, alias="sendingInstitution")
-    order_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="orderCount")
+    batch_code: StrictStr = Field(alias="batchCode")
+    status: BatchOrderStatus
+    sending_institution: InstituteReference = Field(alias="sendingInstitution")
+    order_count: Union[StrictFloat, StrictInt] = Field(alias="orderCount")
     notes: Optional[StrictStr] = None
     date_updated: Optional[StrictStr] = Field(default=None, alias="dateUpdated")
-    sample_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCounter")
-    patient_counter: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCounter")
+    sample_counter: Union[StrictFloat, StrictInt] = Field(alias="sampleCounter")
+    patient_counter: Union[StrictFloat, StrictInt] = Field(alias="patientCounter")
     patients: Optional[List[PatientReference]] = None
     __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients"]
 
