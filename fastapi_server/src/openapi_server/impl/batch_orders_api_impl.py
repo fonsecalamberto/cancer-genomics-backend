@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List
+import asyncio  # Add this import
 from fastapi import HTTPException
 from typing_extensions import Annotated
 from uuid import uuid4
@@ -395,64 +396,56 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         """
         Add a new sample to a patient
         """
-        patient = await PatientDocument.get(patient_id)
-        if not patient:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Patient with id {patient_id} not found"
+        try:
+            # Get batch order and patient concurrently
+            batch_order, patient = await asyncio.gather(
+                BatchOrderDocument.get(batch_order_id),
+                PatientDocument.get(patient_id)
             )
 
-        # Get batch order document
-        batch_order = await BatchOrderDocument.get(batch_order_id)
-        if not batch_order:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Batch order with id {batch_order_id} not found"
-            )
+            if not batch_order:
+                raise HTTPException(status_code=404, detail=f"Batch order {batch_order_id} not found")
+            if not patient:
+                raise HTTPException(status_code=404, detail=f"Patient {patient_id} not found")
 
-        # Get the highest sample number from existing samples
-        existing_samples = await SampleDocument.find(
-            {"sampleCode": {"$regex": f"^{batch_order.batch_code}-S-"}}
-        ).to_list(None)
-        
-        highest_number = -1
-        for sample_doc in existing_samples:
-            try:
-                # Extract the number from the sample code (last 3 characters)
-                number = int(sample_doc.sampleCode[-3:], 16)  # Convert hex to decimal
-                highest_number = max(highest_number, number)
-            except ValueError:
-                continue
+            # Get current sample counter or initialize to 0
+            sample_counter = batch_order.sample_counter or 0
+            
+            # Create new sample with incremented counter
+            new_sample = SampleDocument(**dict(
+                sample.__dict__,
+                sample_code=f'{batch_order.batch_code}-S-{sample_counter:05X}',  # Changed from sampleCode to sample_code
+                status='FOR RECEIVING',
+                patient=PatientReference(id=patient_id)
+            ))
 
-        # Use the next number in sequence
-        next_number = highest_number + 1
-        
-        # Create new sample with the next number
-        new_sample = SampleDocument(**dict(
-            sample.__dict__,
-            sampleCode=f'{batch_order.batch_code}-S-{next_number:03X}',  # Convert to 3-digit hex
-            status='FOR RECEIVING',
-            patient=PatientReference(id=patient_id)
-        ))
+            # Initialize patient.samples if it doesn't exist
+            if not hasattr(patient, 'samples') or patient.samples is None:
+                patient.samples = []
 
-        # Save sample
-        result = await new_sample.save()
+            # Save sample
+            result = await new_sample.save()
 
-        # Add sample to patient
-        patient.samples.append(SampleReference(id=str(result.id)))
-        await patient.save()
+            # Add sample to patient
+            patient.samples.append(SampleReference(id=str(result.id)))
+            await patient.save()
 
-        # Increment sample counter in batch order
-        batch_order.sample_counter = next_number + 1
-        await batch_order.save()
+            # Increment and save the counter
+            batch_order.sample_counter = sample_counter + 1
+            await batch_order.save()
 
-        print(f"Updated sample counter for batch {batch_order_id}: {batch_order.sample_counter}")
+            print(f"Created sample with code: {new_sample.sample_code}")  # Changed from sampleCode to sample_code
+            print(f"Updated sample counter for batch {batch_order_id}: {batch_order.sample_counter}")
 
-        # Create reference
-        sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
+            # Create reference
+            sample_ref = SampleReference(id=str(result.id), data=result.model_dump())
 
-        return sample_ref
+            return sample_ref
 
+        except Exception as e:
+            print(f"Error adding sample: {str(e)}")
+            raise HTTPException(status_code=500, detail=str(e))
+    
     async def get_patient_samples(self, batch_order_id: str, patient_id: str) -> List[Sample]:
         """
         Get all samples for a patient

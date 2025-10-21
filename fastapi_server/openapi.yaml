@@ -439,6 +439,40 @@ paths:
                 $ref: '#/components/schemas/Patient'
       operationId: get-patient-by-id
       description: Get patient by id
+    delete:
+      summary: Delete a patient
+      parameters:
+        - name: id
+          in: path
+          description: Patient ID to delete
+          required: true
+          schema:
+            type: string
+      tags:
+        - Patients
+      responses:
+        '200':
+          description: Patient deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Patient deleted successfully
+                  id:
+                    type: string
+                    description: ID of the deleted patient
+                  deleted_samples:
+                    type: integer
+                    description: Number of associated samples deleted
+        '400':
+          description: Cannot delete patient - has associated orders or is not in DRAFT status
+        '404':
+          $ref: '#/components/responses/404'
+      operationId: delete-patient
+      description: Delete a patient and all associated samples
   /patients:
     get:
       summary: Get all patients
@@ -476,6 +510,24 @@ paths:
                 $ref: '#/components/schemas/Sample'
       operationId: get-sample-by-id
       description: Get sample by id
+  /samples:
+    get:
+      summary: Get all samples
+      tags:
+        - Samples
+      responses:
+        '200':
+          description: List of all samples
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SampleReference'
+        '404':
+          $ref: '#/components/responses/404'
+      operationId: get-all-samples
+      description: Retrieve all samples in the system
   /services/{id}:
     put:
       summary: Update a service by ID

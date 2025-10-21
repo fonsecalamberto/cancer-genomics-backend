@@ -43,12 +43,19 @@ class ServiceApiImpl(BaseServiceApi):
             id: The ID of the service to delete
             
         Returns:
-            Response confirming the deletion
+            MessageResponse: Response confirming the deletion
         """
         service = await ServiceDocument.get(id)
+        
+        if not service:
+            raise HTTPException(status_code=404, detail=f"Service with id {id} not found")
 
-        if service is not None:
-            await service.delete()
+        await service.delete()
+        
+        # Return a properly formatted MessageResponse
+        return MessageResponse(
+            message=f"Service with id {id} successfully deleted"
+        )
 
     async def get_service_by_id(self, id: str) -> Service:
         """

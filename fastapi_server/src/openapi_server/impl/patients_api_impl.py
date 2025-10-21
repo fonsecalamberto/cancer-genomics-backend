@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from cancer_genomics_api.apis.patients_api import BasePatientsApi
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
-from openapi_server.impl.odm_models import BatchOrderDocument, PatientDocument
+from openapi_server.impl.odm_models import BatchOrderDocument, PatientDocument, SampleDocument
 
 
 class PatientsApiImpl(BasePatientsApi):
@@ -52,19 +52,55 @@ class PatientsApiImpl(BasePatientsApi):
     
     async def get_all_patients(self) -> List[PatientReference]:
         """
-        Retrieves all patient data from the system
-
-        Args:
-            query (str): The query used when searching the database
-
+        Retrieves all patient data from the system with their samples
+        
         Returns:
-            List[Patient]: A list of references to all patients
+            List[PatientReference]: A list of references to all patients with their samples
         """    
         result = await PatientDocument.aggregate([
             {
+                "$lookup": {
+                    "from": "samples",
+                    "let": {"sample_ids": {
+                        "$map": {
+                            "input": {"$ifNull": ["$samples", []]},
+                            "as": "sample",
+                            "in": {"$toObjectId": "$$sample.id"}
+                        }
+                    }},
+                    "pipeline": [
+                        {
+                            "$match": {
+                                "$expr": {"$in": ["$_id", "$$sample_ids"]}
+                            }
+                        }
+                    ],
+                    "as": "sample_docs"
+                }
+            },
+            {
+                "$addFields": {
+                    "samples": {
+                        "$map": {
+                            "input": "$sample_docs",
+                            "as": "sample",
+                            "in": {
+                                "id": {"$toString": "$$sample._id"},
+                                "data": "$$sample"
+                            }
+                        }
+                    }
+                }
+            },
+            {
                 "$project": {
-                    "id": { "$toString": "$_id" },
-                    "data": "$$ROOT"
+                    "id": {"$toString": "$_id"},
+                    "data": {
+                        "$mergeObjects": [
+                            "$$ROOT",
+                            {"samples": {"$ifNull": ["$samples", []]}}
+                        ]
+                    }
                 }
             }
         ], projection_model=PatientReference).to_list()
@@ -92,3 +128,49 @@ class PatientsApiImpl(BasePatientsApi):
         patient = await PatientDocument.get(id)
 
         return patient
+
+    async def delete_patient(self, id: str) -> dict:
+        """
+        Delete a patient and all associated samples
+    
+        Args:
+            id (str): The ID of the patient to delete
+            
+        Returns:
+            dict: Message confirming deletion with counts
+        """
+        try:
+            # Get the patient
+            patient = await PatientDocument.get(id)
+            if not patient:
+                raise HTTPException(status_code=404, detail=f"Patient with id {id} not found")
+
+            deleted_samples = 0
+            # Delete associated samples
+            if hasattr(patient, 'samples') and patient.samples:
+                for sample_ref in patient.samples:
+                    try:
+                        sample = await SampleDocument.get(sample_ref.id)
+                        if sample:
+                            await sample.delete()
+                            deleted_samples += 1
+                    except Exception as e:
+                        print(f"Error deleting sample {sample_ref.id}: {str(e)}")
+
+            # Delete the patient
+            await patient.delete()
+
+            return {
+                "message": "Patient deleted successfully",
+                "id": id,
+                "deleted_samples": deleted_samples
+            }
+
+        except HTTPException:
+            raise
+        except Exception as e:
+            print(f"Error deleting patient: {str(e)}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Internal server error while deleting patient: {str(e)}"
+            )

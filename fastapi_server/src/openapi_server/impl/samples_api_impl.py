@@ -74,3 +74,42 @@ class SamplesApiImpl(BaseSamplesApi):
         ], projection_model=SampleReference).to_list()
 
         return result
+
+    async def get_all_samples(self) -> List[SampleReference]:
+        """
+        Retrieve all samples from the database
+        
+        Returns:
+            List[SampleReference]: List of all samples with their data
+        """
+        try:
+            # Use aggregation to get all samples with proper formatting
+            samples = await SampleDocument.aggregate([
+                {
+                    '$project': {
+                        'id': {'$toString': '$_id'},
+                        'data': {
+                            'sampleCode': '$sampleCode',
+                            'status': '$status',
+                            'sampleType': '$sampleType',
+                            'service': '$service',
+                            '_id': {'$toString': '$_id'}
+                        }
+                    }
+                }
+            ]).to_list(None)
+
+            # Convert to SampleReference objects
+            return [
+                SampleReference(
+                    id=sample['id'],
+                    data=sample['data']
+                ) for sample in samples
+            ]
+
+        except Exception as e:
+            print(f"Error fetching samples: {str(e)}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Error retrieving samples: {str(e)}"
+            )

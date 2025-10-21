@@ -24,8 +24,10 @@ from fastapi import (  # noqa: F401
 
 from cancer_genomics_api.models.extra_models import TokenModel  # noqa: F401
 from pydantic import Field, StrictStr
-from typing import List
+from typing import Any, List
 from typing_extensions import Annotated
+from cancer_genomics_api.models.delete_patient200_response import DeletePatient200Response
+from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
 
@@ -35,6 +37,26 @@ router = APIRouter()
 ns_pkg = openapi_server.impl
 for _, name, _ in pkgutil.iter_modules(ns_pkg.__path__, ns_pkg.__name__ + "."):
     importlib.import_module(name)
+
+
+@router.delete(
+    "/patients/{id}",
+    responses={
+        200: {"model": DeletePatient200Response, "description": "Patient deleted successfully"},
+        400: {"description": "Cannot delete patient - has associated orders or is not in DRAFT status"},
+        404: {"model": MessageResponse, "description": "Not found"},
+    },
+    tags=["Patients"],
+    summary="Delete a patient",
+    response_model_by_alias=True,
+)
+async def delete_patient(
+    id: Annotated[StrictStr, Field(description="Patient ID to delete")] = Path(..., description="Patient ID to delete"),
+) -> DeletePatient200Response:
+    """Delete a patient and all associated samples"""
+    if not BasePatientsApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BasePatientsApi.subclasses[0]().delete_patient(id)
 
 
 @router.get(
