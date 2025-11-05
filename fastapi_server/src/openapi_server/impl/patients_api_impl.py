@@ -131,13 +131,7 @@ class PatientsApiImpl(BasePatientsApi):
 
     async def delete_patient(self, id: str) -> dict:
         """
-        Delete a patient and all associated samples
-    
-        Args:
-            id (str): The ID of the patient to delete
-            
-        Returns:
-            dict: Message confirming deletion with counts
+        Delete a patient and all associated samples and remove patient from any batch orders
         """
         try:
             # Get the patient
@@ -157,13 +151,32 @@ class PatientsApiImpl(BasePatientsApi):
                     except Exception as e:
                         print(f"Error deleting sample {sample_ref.id}: {str(e)}")
 
-            # Delete the patient
+            # Remove patient references from batch orders
+            batches_updated = 0
+            batch_orders = await BatchOrderDocument.find({"patients.id": id}).to_list(None)
+            for bo in batch_orders:
+                try:
+                    # filter out the patient reference
+                    original_len = len(bo.patients or [])
+                    bo.patients = [p for p in (bo.patients or []) if p.id != id]
+                    if len(bo.patients) != original_len:
+                        # decrement counter safely
+                        if getattr(bo, "patient_counter", None):
+                            bo.patient_counter = max(0, (bo.patient_counter or 0) - 1)
+                        await bo.save()
+                        batches_updated += 1
+                except Exception as e:
+                    print(f"Error updating batch order {bo.id}: {str(e)}")
+                    continue
+
+            # Delete the patient document
             await patient.delete()
 
             return {
                 "message": "Patient deleted successfully",
                 "id": id,
-                "deleted_samples": deleted_samples
+                "deleted_samples": deleted_samples,
+                "batches_updated": batches_updated
             }
 
         except HTTPException:

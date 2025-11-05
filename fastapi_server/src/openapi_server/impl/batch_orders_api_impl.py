@@ -349,47 +349,82 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         if not batch_order:
             raise HTTPException(status_code=404, detail=f"Batch order with id {id} not found")
 
-
-        # Create one order for each patient in the batch
-        if batch_order.patients is None:
+        # Ensure there are patients
+        if not batch_order.patients:
             raise HTTPException(status_code=400, detail="Batch order has no patients")
+
+        # Verify every patient has at least one sample
+        for patient_ref in batch_order.patients:
+            patient = await PatientDocument.get(patient_ref.id)
+            if not patient or not patient.samples:
+                raise HTTPException(status_code=400, detail=f"Patient {patient_ref.id} has no samples")
+
+        # Ensure we have a counter field
+        # prefer snake_case field names if present, fall back to camelCase if present,
+        # otherwise initialize snake_case 'order_count' in DB and reload the document.
+        batch_data = batch_order.model_dump()
+        if 'order_count' in batch_data:
+            if batch_data.get('order_count') is None:
+                batch_order.order_count = 0
+        elif 'orderCount' in batch_data:
+            if batch_data.get('orderCount') is None:
+                batch_order.orderCount = 0
         else:
-            print("Creating orders for patients:", batch_order.patients)
-            # Check if all patients have at least one sample
-            for patient_ref in batch_order.patients:
-                patient = await PatientDocument.get(patient_ref.id)
-                if not patient or not patient.samples:
-                    raise HTTPException(status_code=400, detail=f"Patient {patient_ref.id} has no samples")
+            # ensure DB has a concrete counter field (snake_case) so we don't try to set unknown attrs
+            col = BatchOrderDocument.get_motor_collection()
+            await col.update_one({'_id': ObjectId(id)}, {'$set': {'order_count': 0}})
+            batch_order = await BatchOrderDocument.get(id)
 
-            for patient_ref in batch_order.patients:
-                patient = await PatientDocument.get(patient_ref.id)
-                if patient and patient.samples:
-                    # Get the first sample to generate order code and get service
-                    first_sample_doc = await SampleDocument.get(patient.samples[0].id)
-                    
-                    if first_sample_doc and first_sample_doc.sample_code:
-                        order_code = first_sample_doc.sample_code[:-5] + 'O' + first_sample_doc.sample_code[-4:]
-                        
-                        new_order = OrderDocument(
-                            orderCode=order_code,
-                            sample=patient.samples,
-                            patient=patient_ref,
-                            service=first_sample_doc.service,
-                            status="DRAFT",
-                            batchOrder=BatchOrderReference(id=id)
-                        )
-                        await new_order.save()
+        created_orders = 0
 
-        # Update the status of the batch order
+        # Create one order per sample across all patients
+        for patient_ref in batch_order.patients:
+            patient = await PatientDocument.get(patient_ref.id)
+            if not patient or not patient.samples:
+                continue
+
+            for sample_ref in patient.samples:
+                sample_doc = await SampleDocument.get(sample_ref.id)
+                if not sample_doc:
+                    continue
+
+                # Skip if an order for this sample in this batch already exists
+                existing = await OrderDocument.find({"batchOrder.id": id, "samples.id": str(sample_doc.id)}).to_list(None)
+                if existing:
+                    continue
+
+                # Prefer deriving order code from sample_code if present
+                sample_code = getattr(sample_doc, "sample_code", None) or getattr(sample_doc, "sampleCode", None)
+                if sample_code and "-S-" in sample_code:
+                    order_code = sample_code.replace("-S-", "-O-")
+                else:
+                    # fallback to using batch order counter
+                    order_idx = batch_order.orderCount or 0
+                    order_code = f"{batch_order.batch_code}-O-{order_idx:05X}"
+                    batch_order.orderCount = order_idx + 1
+
+                order_doc = OrderDocument(
+                    orderCode=order_code,
+                    status="DRAFT",
+                    service=getattr(sample_doc, "service", getattr(batch_order, "service", None)),
+                    patient=patient_ref,
+                    batchOrder=BatchOrderReference(id=id),
+                    samples=[{"id": str(sample_doc.id)}],
+                    fileKey=None
+                )
+                await order_doc.save()
+                created_orders += 1
+
+        # mark batch as ordered and save counters
         batch_order.status = "ORDERED"
-        updated_batch = await batch_order.save()
+        await batch_order.save()
 
-        # Create and return reference
+        # return updated batch reference
+        updated_batch = await BatchOrderDocument.get(id)
         batch_ref = BatchOrderReference(
             id=str(updated_batch.id),
             data=updated_batch.model_dump()
         )
-        
         return batch_ref
 
     async def add_new_sample_to_patient(self, batch_order_id: str, patient_id: str, sample: Sample) -> SampleReference:
