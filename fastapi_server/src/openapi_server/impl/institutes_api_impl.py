@@ -23,8 +23,7 @@ class InstitutesApiImpl(BaseInstitutesApi):
 
         new_insti = InstituteDocument(**dict(
             **institute.__dict__,
-            batchOrderCounter=0, 
-            patientCounter=0
+            batchOrderCounter=0
         ))
 
         result = await new_insti.save()

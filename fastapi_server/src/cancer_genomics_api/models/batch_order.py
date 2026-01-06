@@ -43,7 +43,10 @@ class BatchOrder(BaseModel):
     sample_counter: Union[StrictFloat, StrictInt] = Field(alias="sampleCounter")
     patient_counter: Union[StrictFloat, StrictInt] = Field(alias="patientCounter")
     patients: Optional[List[PatientReference]] = None
-    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients"]
+    # Computed counts (actual number of items, not sequence numbers)
+    patient_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCount")
+    sample_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCount")
+    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients", "patientCount", "sampleCount"]
 
     model_config = {
         "populate_by_name": True,
@@ -116,7 +119,9 @@ class BatchOrder(BaseModel):
             "dateUpdated": obj.get("dateUpdated"),
             "sampleCounter": obj.get("sampleCounter"),
             "patientCounter": obj.get("patientCounter"),
-            "patients": [PatientReference.from_dict(_item) for _item in obj.get("patients")] if obj.get("patients") is not None else None
+            "patients": [PatientReference.from_dict(_item) for _item in obj.get("patients")] if obj.get("patients") is not None else None,
+            "patientCount": obj.get("patientCount"),
+            "sampleCount": obj.get("sampleCount")
         })
         return _obj
 

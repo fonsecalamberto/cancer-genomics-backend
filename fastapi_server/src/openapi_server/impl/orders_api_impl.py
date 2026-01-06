@@ -10,7 +10,24 @@ from cancer_genomics_api.models.patient_reference import PatientReference
 from cancer_genomics_api.models.batch_order_reference import BatchOrderReference
 from cancer_genomics_api.models.sample_reference import SampleReference
 from cancer_genomics_api.models.update_order_status_request import UpdateOrderStatusRequest
-from openapi_server.impl.odm_models import OrderDocument
+from openapi_server.impl.odm_models import OrderDocument, SampleDocument, BatchOrderDocument
+
+# Mapping from Order status to Sample status for auto-cascade (downward)
+ORDER_TO_SAMPLE_STATUS = {
+    "FOR_INSPECTION": "RECEIVED",
+    "FOR_PROCESSING": "PASSED INSPECTION",
+    "FAILED": "FAILED INSPECTION",
+    "FOR_APPROVAL": "FOR PROCESSING",
+    "COMPLETE": "PROCESSED",
+    # DRAFT, ORDERED, CONFIRMED -> no sample status change
+}
+
+# Mapping from Order status to BatchOrder status for auto-cascade (upward)
+ORDER_TO_BATCHORDER_STATUS = {
+    "FOR_PROCESSING": "FOR_INSPECTION",
+    "FOR_APPROVAL": "FOR_PROCESSING",
+    # Other statuses don't trigger BatchOrder status change
+}
 
 class OrdersApiImpl(BaseOrdersApi):
     """
@@ -443,12 +460,74 @@ class OrdersApiImpl(BaseOrdersApi):
         
         # Update the status
         order.status = new_status
-        
+
         # Add notes if provided (you might want to add a notes field to your Order model)
         # For now, we'll just update the status
-        
+
         # Save the updated order
         await order.save()
-        
+
+        # Auto-cascade: Update sample statuses if there's a mapping for the new order status
+        if new_status in ORDER_TO_SAMPLE_STATUS and order.samples:
+            new_sample_status = ORDER_TO_SAMPLE_STATUS[new_status]
+            print(f"[AUTO-CASCADE] Order {id} status changed to {new_status}")
+            print(f"[AUTO-CASCADE] Will update {len(order.samples)} sample(s) to status: {new_sample_status}")
+            for sample_ref in order.samples:
+                try:
+                    # Handle both dict and SampleReference object formats
+                    sample_id = sample_ref['id'] if isinstance(sample_ref, dict) else sample_ref.id
+                    print(f"[AUTO-CASCADE] Fetching sample {sample_id}...")
+                    sample = await SampleDocument.get(sample_id)
+                    if sample:
+                        old_status = sample.status
+                        sample.status = new_sample_status
+                        await sample.save()
+                        print(f"[AUTO-CASCADE] ✓ Sample {sample_id} status updated: {old_status} -> {new_sample_status}")
+                    else:
+                        print(f"[AUTO-CASCADE] ✗ Sample {sample_id} not found in database")
+                except Exception as e:
+                    # Log the error but don't fail the order status update
+                    sample_id_str = sample_ref.get('id', sample_ref) if isinstance(sample_ref, dict) else getattr(sample_ref, 'id', sample_ref)
+                    print(f"[AUTO-CASCADE] ✗ Failed to update sample {sample_id_str}: {e}")
+        elif new_status not in ORDER_TO_SAMPLE_STATUS:
+            print(f"[AUTO-CASCADE] Order {id} status changed to {new_status} - no sample status mapping defined")
+        elif not order.samples:
+            print(f"[AUTO-CASCADE] Order {id} has no samples to update")
+
+        # Auto-cascade upward: Update BatchOrder status if there's a mapping
+        if new_status in ORDER_TO_BATCHORDER_STATUS:
+            new_batch_status = ORDER_TO_BATCHORDER_STATUS[new_status]
+            try:
+                # Get batch order ID - use batch_order (Python field name, aliased as batchOrder in MongoDB)
+                batch_order_id = None
+
+                # Debug: Print what the order looks like
+                print(f"[AUTO-CASCADE-UP] Order {id} status changed to {new_status}")
+                print(f"[AUTO-CASCADE-UP] order.batch_order = {getattr(order, 'batch_order', 'NOT_FOUND')}")
+
+                # The Order model uses batch_order as Python field name
+                if order.batch_order:
+                    bo = order.batch_order
+                    batch_order_id = bo.get('id') if isinstance(bo, dict) else getattr(bo, 'id', None)
+
+                print(f"[AUTO-CASCADE-UP] batch_order_id = {batch_order_id}")
+
+                if batch_order_id:
+                    print(f"[AUTO-CASCADE-UP] Updating BatchOrder {batch_order_id} to status: {new_batch_status}")
+                    batch_order = await BatchOrderDocument.get(batch_order_id)
+                    if batch_order:
+                        old_batch_status = batch_order.status
+                        batch_order.status = new_batch_status
+                        await batch_order.save()
+                        print(f"[AUTO-CASCADE-UP] ✓ BatchOrder {batch_order_id} status updated: {old_batch_status} -> {new_batch_status}")
+                    else:
+                        print(f"[AUTO-CASCADE-UP] ✗ BatchOrder {batch_order_id} not found in database")
+                else:
+                    print(f"[AUTO-CASCADE-UP] ✗ Could not find batch_order_id in order")
+            except Exception as e:
+                import traceback
+                print(f"[AUTO-CASCADE-UP] ✗ Failed to update BatchOrder: {e}")
+                traceback.print_exc()
+
         # Return the updated order as a simple reference
         return OrderReference(id=str(order.id), data=order)

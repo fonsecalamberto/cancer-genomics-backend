@@ -41,7 +41,7 @@ class PatientsApiImpl(BasePatientsApi):
         # Save patient
         result = await new_patient.save()
 
-        # Update batch order counter
+        # Update batch order counter (for code generation)
         batch_order.patient_counter = patient_count + 1
         await batch_order.save()
 
@@ -160,9 +160,9 @@ class PatientsApiImpl(BasePatientsApi):
                     original_len = len(bo.patients or [])
                     bo.patients = [p for p in (bo.patients or []) if p.id != id]
                     if len(bo.patients) != original_len:
-                        # decrement counter safely
-                        if getattr(bo, "patient_counter", None):
-                            bo.patient_counter = max(0, (bo.patient_counter or 0) - 1)
+                        # Note: Do NOT decrement patient_counter here.
+                        # patient_counter is for code generation only, not item counting.
+                        # Decrementing would cause code reuse which breaks external references.
                         await bo.save()
                         batches_updated += 1
                 except Exception as e:

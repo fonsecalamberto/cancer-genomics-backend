@@ -64,6 +64,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             batch_order.__dict__,
             patients=[],
             patient_counter=0,
+            sample_counter=0,
             batchCode=f'{insti_code}-BOID-{batch_number:05X}',
             status="DRAFT",
             orderCount=0,
@@ -73,7 +74,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         # Save batch
         result = await new_batch.save()
         
-        # Update institute counter
+        # Update institute counter (for code generation)
         institute.batch_order_counter = batch_number + 1
         await institute.save()
 
@@ -126,7 +127,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         # Save patient
         result = await new_patient.save()
 
-        # Update batch order counter
+        # Update batch order counter (for code generation)
         batch_order.patient_counter = patient_count + 1
 
         # Define patients if not defined
@@ -156,7 +157,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
         result = await BatchOrderDocument.aggregate([
             {
                 '$match': {
-                    '_id': ObjectId(id)  # Convert string to ObjectId
+                    '_id': ObjectId(id)
                 }
             },
             {
@@ -179,10 +180,34 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
                     'preserveNullAndEmptyArrays': True
                 }
             },
+            # Lookup patients to count samples
+            {
+                '$lookup': {
+                    'from': 'patients',
+                    'let': { 'patient_ids': {
+                        '$map': {
+                            'input': { '$ifNull': ['$patients', []] },
+                            'as': 'p',
+                            'in': { '$toObjectId': '$$p.id' }
+                        }
+                    }},
+                    'pipeline': [
+                        { '$match': { '$expr': { '$in': ['$_id', '$$patient_ids'] } } },
+                        { '$project': { 'sampleCount': { '$size': { '$ifNull': ['$samples', []] } } } }
+                    ],
+                    'as': 'patientDocs'
+                }
+            },
             {
                 '$set': {
-                    'sendingInstitution.data': '$sendingInstitutionData'
+                    'sendingInstitution.data': '$sendingInstitutionData',
+                    # Compute actual counts
+                    'patientCount': { '$size': { '$ifNull': ['$patients', []] } },
+                    'sampleCount': { '$sum': '$patientDocs.sampleCount' }
                 }
+            },
+            {
+                '$unset': ['patientDocs', 'sendingInstitutionData']
             }
         ]).to_list()
 
@@ -213,10 +238,34 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
                     'preserveNullAndEmptyArrays': True
                 }
             },
+            # Lookup patients to count samples
+            {
+                '$lookup': {
+                    'from': 'patients',
+                    'let': { 'patient_ids': {
+                        '$map': {
+                            'input': { '$ifNull': ['$patients', []] },
+                            'as': 'p',
+                            'in': { '$toObjectId': '$$p.id' }
+                        }
+                    }},
+                    'pipeline': [
+                        { '$match': { '$expr': { '$in': ['$_id', '$$patient_ids'] } } },
+                        { '$project': { 'sampleCount': { '$size': { '$ifNull': ['$samples', []] } } } }
+                    ],
+                    'as': 'patientDocs'
+                }
+            },
             {
                 '$set': {
-                    'sendingInstitution.data': '$sendingInstitutionData'
+                    'sendingInstitution.data': '$sendingInstitutionData',
+                    # Compute actual counts
+                    'patientCount': { '$size': { '$ifNull': ['$patients', []] } },
+                    'sampleCount': { '$sum': '$patientDocs.sampleCount' }
                 }
+            },
+            {
+                '$unset': ['patientDocs', 'sendingInstitutionData']
             },
             {
                 "$project": {
@@ -315,11 +364,11 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
     async def update_batch_order_status(self, id: str, update_batch_order_status_request: UpdateBatchOrderStatusRequest) -> BatchOrderReference:
         """
         Update the status of a specific batch order
-        
+
         Args:
             id: The batch order ID
             update_batch_order_status_request: The new status
-            
+
         Returns:
             BatchOrderReference: Updated batch order reference
         """
@@ -329,15 +378,17 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             raise HTTPException(status_code=404, detail="Batch order not found")
 
         # Update the status
-        batch.status = update_batch_order_status_request.status
+        new_status = update_batch_order_status_request.status
+        batch.status = new_status
         updated_batch = await batch.save()
+        print(f"[BATCH-ORDER] BatchOrder {id} status updated to {new_status}")
 
         # Create and return reference
         batch_ref = BatchOrderReference(
             id=str(updated_batch.id),
             data=updated_batch.model_dump()
         )
-        
+
         return batch_ref
 
     async def submit_batch_order(self, id: str) -> BatchOrderReference:
@@ -445,7 +496,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
 
             # Get current sample counter or initialize to 0
             sample_counter = batch_order.sample_counter or 0
-            
+
             # Create new sample with incremented counter
             new_sample = SampleDocument(**dict(
                 sample.__dict__,
@@ -465,7 +516,7 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             patient.samples.append(SampleReference(id=str(result.id)))
             await patient.save()
 
-            # Increment and save the counter
+            # Increment and save the counter (for code generation)
             batch_order.sample_counter = sample_counter + 1
             await batch_order.save()
 
@@ -556,8 +607,9 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             # Delete the sample document
             await sample.delete()
 
-            # No need to update batch_order.sample_counter
-            # The next sample will use the highest existing number + 1
+            # Note: Do NOT decrement batch_order.sample_counter here.
+            # sample_counter is for code generation only, not item counting.
+            # Decrementing would cause code reuse which breaks external references.
 
             return {
                 "message": "Sample deleted successfully",
