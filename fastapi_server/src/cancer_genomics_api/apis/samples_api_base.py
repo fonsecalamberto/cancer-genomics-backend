@@ -8,6 +8,8 @@ from typing_extensions import Annotated
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
+from cancer_genomics_api.models.update_sample200_response import UpdateSample200Response
+from cancer_genomics_api.models.update_sample_request import UpdateSampleRequest
 
 
 class BaseSamplesApi:
@@ -28,4 +30,13 @@ class BaseSamplesApi:
         id: Annotated[StrictStr, Field(description="Sample ID")],
     ) -> Sample:
         """Get sample by id"""
+        ...
+
+
+    async def update_sample(
+        self,
+        id: Annotated[StrictStr, Field(description="Sample ID to update")],
+        update_sample_request: Annotated[UpdateSampleRequest, Field(description="Sample data to update")],
+    ) -> UpdateSample200Response:
+        """Update an existing sample by ID"""
         ...

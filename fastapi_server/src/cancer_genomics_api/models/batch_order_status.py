@@ -35,11 +35,9 @@ class BatchOrderStatus(str, Enum):
     allowed enum values
     """
     DRAFT = 'DRAFT'
-    FOR_INSPECTION = 'FOR_INSPECTION'
-    FOR_PROCESSING = 'FOR_PROCESSING'
-    COMPLETE = 'COMPLETE'
     ORDERED = 'ORDERED'
     CONFIRMED = 'CONFIRMED'
+    COMPLETE = 'COMPLETE'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

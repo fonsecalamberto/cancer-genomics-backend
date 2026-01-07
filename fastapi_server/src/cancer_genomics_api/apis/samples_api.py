@@ -29,6 +29,8 @@ from typing_extensions import Annotated
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.sample import Sample
 from cancer_genomics_api.models.sample_reference import SampleReference
+from cancer_genomics_api.models.update_sample200_response import UpdateSample200Response
+from cancer_genomics_api.models.update_sample_request import UpdateSampleRequest
 
 
 router = APIRouter()
@@ -72,3 +74,24 @@ async def get_sample_by_id(
     if not BaseSamplesApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BaseSamplesApi.subclasses[0]().get_sample_by_id(id)
+
+
+@router.patch(
+    "/samples/{id}",
+    responses={
+        200: {"model": UpdateSample200Response, "description": "Sample updated successfully"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+        404: {"model": MessageResponse, "description": "Not found"},
+    },
+    tags=["Samples"],
+    summary="Update an existing sample",
+    response_model_by_alias=True,
+)
+async def update_sample(
+    id: Annotated[StrictStr, Field(description="Sample ID to update")] = Path(..., description="Sample ID to update"),
+    update_sample_request: Annotated[UpdateSampleRequest, Field(description="Sample data to update")] = Body(None, description="Sample data to update"),
+) -> UpdateSample200Response:
+    """Update an existing sample by ID"""
+    if not BaseSamplesApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BaseSamplesApi.subclasses[0]().update_sample(id, update_sample_request)

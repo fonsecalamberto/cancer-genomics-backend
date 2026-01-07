@@ -473,6 +473,55 @@ paths:
           $ref: '#/components/responses/404'
       operationId: delete-patient
       description: Delete a patient and all associated samples
+    patch:
+      summary: Update an existing patient
+      parameters:
+        - name: id
+          in: path
+          description: Patient ID to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Patients
+      requestBody:
+        description: Patient data to update
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Updated name of the patient
+                age:
+                  type: integer
+                  description: Updated age of the patient
+                status:
+                  type: string
+                  description: Updated status of the patient
+              additionalProperties: false
+      responses:
+        '200':
+          description: Patient updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Patient updated successfully
+                  id:
+                    type: string
+                    description: ID of the updated patient
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+      operationId: update-patient
+      description: Update an existing patient by ID
   /patients:
     get:
       summary: Get all patients
@@ -510,6 +559,56 @@ paths:
                 $ref: '#/components/schemas/Sample'
       operationId: get-sample-by-id
       description: Get sample by id
+    patch:
+      summary: Update an existing sample
+      parameters:
+        - name: id
+          in: path
+          description: Sample ID to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Samples
+      requestBody:
+        description: Sample data to update
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Updated name of the sample
+                status:
+                  type: string
+                  description: Updated status of the sample
+                collectionDate:
+                  type: string
+                  format: date
+                  description: Updated collection date of the sample
+              additionalProperties: false
+      responses:
+        '200':
+          description: Sample updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Sample updated successfully
+                  id:
+                    type: string
+                    description: ID of the updated sample
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+      operationId: update-sample
+      description: Update an existing sample by ID
   /samples:
     get:
       summary: Get all samples
@@ -944,6 +1043,14 @@ components:
           type: number
         patientCounter:
           type: number
+        sampleCount:
+          type: number
+          readOnly: true
+          description: Total number of samples across all patients in this batch (computed)
+        patientCount:
+          type: number
+          readOnly: true
+          description: Total number of patients in this batch (computed)
         patients:
           type: array
           items:
@@ -1206,11 +1313,9 @@ components:
       type: string
       enum:
         - DRAFT
-        - FOR_INSPECTION
-        - FOR_PROCESSING
-        - COMPLETE
         - ORDERED
         - CONFIRMED
+        - COMPLETE
     OrderStatus:
       title: OrderStatus
       type: string

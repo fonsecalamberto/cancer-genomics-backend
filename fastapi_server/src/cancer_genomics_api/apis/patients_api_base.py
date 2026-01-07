@@ -9,6 +9,8 @@ from cancer_genomics_api.models.delete_patient200_response import DeletePatient2
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.update_patient200_response import UpdatePatient200Response
+from cancer_genomics_api.models.update_patient_request import UpdatePatientRequest
 
 
 class BasePatientsApi:
@@ -37,4 +39,13 @@ class BasePatientsApi:
         id: Annotated[StrictStr, Field(description="Patient ID")],
     ) -> Patient:
         """Get patient by id"""
+        ...
+
+
+    async def update_patient(
+        self,
+        id: Annotated[StrictStr, Field(description="Patient ID to update")],
+        update_patient_request: Annotated[UpdatePatientRequest, Field(description="Patient data to update")],
+    ) -> UpdatePatient200Response:
+        """Update an existing patient by ID"""
         ...

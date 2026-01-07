@@ -129,29 +129,95 @@ async def confirm_upload(order_id: str, filename: str):
     else:
         print(f"[FILE-UPLOAD] Order {order_id} has no samples to update")
 
-    # Update BatchOrder status to COMPLETE when file is uploaded
-    try:
-        batch_order_id = None
-        if order_doc.batch_order:
-            bo = order_doc.batch_order
-            batch_order_id = bo.get('id') if isinstance(bo, dict) else getattr(bo, 'id', None)
-
-        if batch_order_id:
-            print(f"[FILE-UPLOAD] Updating BatchOrder {batch_order_id} to status: COMPLETE")
-            batch_order = await BatchOrderDocument.get(batch_order_id)
-            if batch_order:
-                old_status = batch_order.status
-                batch_order.status = "COMPLETE"
-                await batch_order.save()
-                print(f"[FILE-UPLOAD] ✓ BatchOrder {batch_order_id} status updated: {old_status} -> COMPLETE")
-            else:
-                print(f"[FILE-UPLOAD] ✗ BatchOrder {batch_order_id} not found in database")
-        else:
-            print(f"[FILE-UPLOAD] ✗ Could not find batch_order_id in order")
-    except Exception as e:
-        print(f"[FILE-UPLOAD] ✗ Failed to update BatchOrder: {e}")
+    # Note: BatchOrder status is NOT automatically updated to COMPLETE here.
+    # User must manually approve all files via the approval endpoint.
 
     return {"message": "Order updated with fileKey"}
+
+@router.post("/batch-orders/{batch_order_id}/approve-complete", tags=["MinIO"])
+async def approve_batch_complete(batch_order_id: str):
+    """
+    Mark a batch order and its orders with files as COMPLETE after manual approval.
+    Only approves orders that have files uploaded. Orders without files are skipped.
+    """
+    try:
+        # Get the batch order
+        batch_order = await BatchOrderDocument.get(batch_order_id)
+        if not batch_order:
+            raise HTTPException(status_code=404, detail="Batch order not found")
+
+        # Get all orders with FOR_APPROVAL status for this batch
+        all_orders = await OrderDocument.find({
+            "batchOrder.id": batch_order_id,
+            "status": "FOR_APPROVAL"
+        }).to_list()
+
+        if not all_orders:
+            raise HTTPException(status_code=400, detail="No orders with FOR_APPROVAL status found for this batch")
+
+        # Separate orders with and without files
+        print(f"[BATCH-APPROVAL] Processing {len(all_orders)} orders:")
+        orders_with_files = []
+        orders_without_files = []
+
+        for order in all_orders:
+            file_key = getattr(order, 'file_key', None)
+            print(f"[BATCH-APPROVAL]   Order {order.id}: file_key = {repr(file_key)}")
+            if file_key:
+                orders_with_files.append(order)
+            else:
+                orders_without_files.append(order)
+
+        if not orders_with_files:
+            raise HTTPException(
+                status_code=400,
+                detail="No orders have files uploaded yet. Upload files before approving."
+            )
+
+        # Approve only orders with files
+        print(f"[BATCH-APPROVAL] Approving {len(orders_with_files)} order(s) with files")
+        if orders_without_files:
+            print(f"[BATCH-APPROVAL] Skipping {len(orders_without_files)} order(s) without files")
+
+        # Update BatchOrder status
+        old_batch_status = batch_order.status
+        batch_order.status = "COMPLETE"
+        await batch_order.save()
+        print(f"[BATCH-APPROVAL] ✓ BatchOrder {batch_order_id}: {old_batch_status} -> COMPLETE")
+
+        # Update only orders with files to COMPLETE
+        for order in orders_with_files:
+            old_order_status = order.status
+            order.status = "COMPLETE"
+            await order.save()
+            print(f"[BATCH-APPROVAL] ✓ Order {order.id}: {old_order_status} -> COMPLETE")
+
+            # Update sample statuses to PROCESSED
+            if order.samples:
+                for sample_ref in order.samples:
+                    try:
+                        sample_id = sample_ref['id'] if isinstance(sample_ref, dict) else sample_ref.id
+                        sample = await SampleDocument.get(sample_id)
+                        if sample:
+                            old_sample_status = sample.status
+                            sample.status = "PROCESSED"
+                            await sample.save()
+                            print(f"[BATCH-APPROVAL] ✓ Sample {sample_id}: {old_sample_status} -> PROCESSED")
+                    except Exception as e:
+                        print(f"[BATCH-APPROVAL] ✗ Failed to update sample: {e}")
+
+        return {
+            "message": "Batch approved successfully",
+            "batchOrderId": batch_order_id,
+            "ordersCompleted": len(orders_with_files),
+            "ordersSkipped": len(orders_without_files)
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[BATCH-APPROVAL] ✗ Failed to approve batch: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete("/orders/{order_id}/file", tags=["MinIO"])
 async def delete_order_file(order_id: str):
@@ -195,23 +261,10 @@ async def delete_order_file(order_id: str):
                     sample_id_str = sample_ref.get('id', sample_ref) if isinstance(sample_ref, dict) else getattr(sample_ref, 'id', sample_ref)
                     print(f"[FILE-DELETE] ✗ Failed to revert sample {sample_id_str}: {e}")
 
-        # Revert BatchOrder status back to FOR_PROCESSING when file is deleted
-        try:
-            batch_order_id = None
-            if order_doc.batch_order:
-                bo = order_doc.batch_order
-                batch_order_id = bo.get('id') if isinstance(bo, dict) else getattr(bo, 'id', None)
-
-            if batch_order_id:
-                print(f"[FILE-DELETE] Reverting BatchOrder {batch_order_id} to status: FOR_PROCESSING")
-                batch_order = await BatchOrderDocument.get(batch_order_id)
-                if batch_order:
-                    old_status = batch_order.status
-                    batch_order.status = "FOR_PROCESSING"
-                    await batch_order.save()
-                    print(f"[FILE-DELETE] ✓ BatchOrder {batch_order_id} status reverted: {old_status} -> FOR_PROCESSING")
-        except Exception as e:
-            print(f"[FILE-DELETE] ✗ Failed to revert BatchOrder: {e}")
+        # Note: BatchOrder status remains CONFIRMED (not reverted) when file is deleted
+        # BatchOrder only has 3 statuses: ORDERED -> CONFIRMED -> COMPLETE
+        # It stays CONFIRMED throughout the workflow until final approval
+        print(f"[FILE-DELETE] BatchOrder status remains CONFIRMED (no change on file deletion)")
 
         return {"message": "File deleted successfully"}
     except Exception as e:

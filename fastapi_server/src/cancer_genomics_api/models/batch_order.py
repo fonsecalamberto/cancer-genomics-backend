@@ -42,11 +42,10 @@ class BatchOrder(BaseModel):
     date_updated: Optional[StrictStr] = Field(default=None, alias="dateUpdated")
     sample_counter: Union[StrictFloat, StrictInt] = Field(alias="sampleCounter")
     patient_counter: Union[StrictFloat, StrictInt] = Field(alias="patientCounter")
+    sample_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Total number of samples across all patients in this batch (computed)", alias="sampleCount")
+    patient_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Total number of patients in this batch (computed)", alias="patientCount")
     patients: Optional[List[PatientReference]] = None
-    # Computed counts (actual number of items, not sequence numbers)
-    patient_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="patientCount")
-    sample_count: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="sampleCount")
-    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "patients", "patientCount", "sampleCount"]
+    __properties: ClassVar[List[str]] = ["batchCode", "status", "sendingInstitution", "orderCount", "notes", "dateUpdated", "sampleCounter", "patientCounter", "sampleCount", "patientCount", "patients"]
 
     model_config = {
         "populate_by_name": True,
@@ -80,12 +79,16 @@ class BatchOrder(BaseModel):
           are ignored.
         * OpenAPI `readOnly` fields are excluded.
         * OpenAPI `readOnly` fields are excluded.
+        * OpenAPI `readOnly` fields are excluded.
+        * OpenAPI `readOnly` fields are excluded.
         """
         _dict = self.model_dump(
             by_alias=True,
             exclude={
                 "status",
                 "date_updated",
+                "sample_count",
+                "patient_count",
             },
             exclude_none=True,
         )
@@ -119,9 +122,9 @@ class BatchOrder(BaseModel):
             "dateUpdated": obj.get("dateUpdated"),
             "sampleCounter": obj.get("sampleCounter"),
             "patientCounter": obj.get("patientCounter"),
-            "patients": [PatientReference.from_dict(_item) for _item in obj.get("patients")] if obj.get("patients") is not None else None,
+            "sampleCount": obj.get("sampleCount"),
             "patientCount": obj.get("patientCount"),
-            "sampleCount": obj.get("sampleCount")
+            "patients": [PatientReference.from_dict(_item) for _item in obj.get("patients")] if obj.get("patients") is not None else None
         })
         return _obj
 

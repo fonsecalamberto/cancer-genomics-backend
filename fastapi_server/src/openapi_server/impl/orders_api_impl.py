@@ -23,10 +23,11 @@ ORDER_TO_SAMPLE_STATUS = {
 }
 
 # Mapping from Order status to BatchOrder status for auto-cascade (upward)
+# DISABLED: Batch order now remains CONFIRMED throughout all workflows
+# Only transitions: ORDERED -> CONFIRMED -> COMPLETE
 ORDER_TO_BATCHORDER_STATUS = {
-    "FOR_PROCESSING": "FOR_INSPECTION",
-    "FOR_APPROVAL": "FOR_PROCESSING",
-    # Other statuses don't trigger BatchOrder status change
+    # No auto-cascade for batch order status
+    # Batch order stays CONFIRMED until manually approved to COMPLETE
 }
 
 class OrdersApiImpl(BaseOrdersApi):

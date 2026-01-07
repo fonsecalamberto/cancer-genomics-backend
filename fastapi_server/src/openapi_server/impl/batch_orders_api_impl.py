@@ -275,6 +275,12 @@ class BatchOrdersApiImpl(BaseBatchOrdersApi):
             }
         ], projection_model=BatchOrderReference).to_list()
 
+        # Debug: Print sampleCount for each batch order
+        for batch in result:
+            batch_code = getattr(batch.data, 'batchCode', 'unknown') if batch.data else 'unknown'
+            sample_count = getattr(batch.data, 'sampleCount', 'missing') if batch.data else 'missing'
+            print(f"[DEBUG] Batch {batch_code}: sampleCount = {sample_count}")
+
         return result
     
     async def get_patients_by_batch(self, id: str) -> List[PatientReference]:

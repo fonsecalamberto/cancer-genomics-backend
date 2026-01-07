@@ -30,6 +30,8 @@ from cancer_genomics_api.models.delete_patient200_response import DeletePatient2
 from cancer_genomics_api.models.message_response import MessageResponse
 from cancer_genomics_api.models.patient import Patient
 from cancer_genomics_api.models.patient_reference import PatientReference
+from cancer_genomics_api.models.update_patient200_response import UpdatePatient200Response
+from cancer_genomics_api.models.update_patient_request import UpdatePatientRequest
 
 
 router = APIRouter()
@@ -92,3 +94,24 @@ async def get_patient_by_id(
     if not BasePatientsApi.subclasses:
         raise HTTPException(status_code=500, detail="Not implemented")
     return await BasePatientsApi.subclasses[0]().get_patient_by_id(id)
+
+
+@router.patch(
+    "/patients/{id}",
+    responses={
+        200: {"model": UpdatePatient200Response, "description": "Patient updated successfully"},
+        400: {"model": MessageResponse, "description": "Bad request"},
+        404: {"model": MessageResponse, "description": "Not found"},
+    },
+    tags=["Patients"],
+    summary="Update an existing patient",
+    response_model_by_alias=True,
+)
+async def update_patient(
+    id: Annotated[StrictStr, Field(description="Patient ID to update")] = Path(..., description="Patient ID to update"),
+    update_patient_request: Annotated[UpdatePatientRequest, Field(description="Patient data to update")] = Body(None, description="Patient data to update"),
+) -> UpdatePatient200Response:
+    """Update an existing patient by ID"""
+    if not BasePatientsApi.subclasses:
+        raise HTTPException(status_code=500, detail="Not implemented")
+    return await BasePatientsApi.subclasses[0]().update_patient(id, update_patient_request)
